@@ -70,8 +70,7 @@ Tes memakai `FakeWebhookQueue`, yang baru menjalankan pekerjaan saat diminta. Je
 
 ## Batas yang diketahui
 
-- Tautan sudah tersimpan, tetapi belum tampil di issue. Panel Development dikerjakan di bagian berikutnya.
-- Event yang gagal enam kali berstatus `failed` dan tidak dicoba lagi. Tombol sinkronkan ulang menyusul.
-- Aktivitas sebelum repositori dihubungkan tidak ikut ditautkan.
+- Event yang gagal enam kali berstatus `failed` dan tidak dicoba lagi sampai seseorang menekan [Sinkronkan ulang](sprint-3-development.md).
+- Branch dan commit sebelum repositori dihubungkan tidak ikut ditautkan. PR yang masih terbuka ikut diambil.
 - Setelah akses dicabut lalu diberikan lagi, repositori perlu dihubungkan ulang.
 - Worker berjalan di proses yang sama dengan API. Jika API mati, pekerjaan menunggu sampai API menyala lagi.

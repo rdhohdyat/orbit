@@ -60,11 +60,6 @@ Di halaman aplikasi, buka **Install App**, pilih akun Anda, lalu pilih repositor
 2. Buka **Akun** dan klik **Tautkan akun GitHub**.
 3. Buka **Pengaturan** di salah satu proyek, pilih repositorinya, lalu klik **Hubungkan**.
 4. Buat issue di proyek itu. Di repositori uji, buat branch yang memuat kodenya, misalnya `fix/TOK-1-uji`, lalu push.
-
-Tampilan tautannya di issue menyusul. Untuk sekarang, periksa hasilnya di tabel `issue_development_links`:
-
-```bash
-docker compose exec postgres psql -U orbit -d orbit -c "select type, title from issue_development_links"
-```
+5. Buka issue itu, lalu pilih tab **Development**. Branch dan commit Anda tampil di sana.
 
 Jika kosong, buka **Advanced › Recent Deliveries** di halaman GitHub App. Jawaban `202` berarti pesannya sampai. Lihat juga kolom `status` di tabel `webhook_events`.
