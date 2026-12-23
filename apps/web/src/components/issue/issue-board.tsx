@@ -4,7 +4,7 @@ import { canMoveIssue } from '@orbit/contracts';
 import type { IssueStatus, IssueSummary } from '@orbit/contracts';
 import { Plus } from 'lucide-react';
 import { Fragment, useState } from 'react';
-import type { DragEvent } from 'react';
+import type { DragEvent, ReactNode } from 'react';
 import { CreateIssueDialog } from '@/components/issue/create-issue-dialog';
 import { StatusBadge } from '@/components/issue/issue-badges';
 import { IssueCard } from '@/components/issue/issue-card';
@@ -15,7 +15,14 @@ import { cn } from '@/lib/utils';
 
 export const BOARD_STATUSES = ['todo', 'in_progress', 'review', 'done'] as const;
 
-export function IssueBoard({ issues }: { issues: IssueSummary[] }) {
+interface IssueBoardProps {
+  issues: IssueSummary[];
+  canCreate: boolean;
+  /** Sprint untuk issue yang dibuat dari kolom Todo. */
+  newIssueSprintId: string | null;
+}
+
+export function IssueBoard({ issues, canCreate, newIssueSprintId }: IssueBoardProps) {
   const [dragged, setDragged] = useState<IssueSummary | null>(null);
 
   return (
@@ -27,7 +34,15 @@ export function IssueBoard({ issues }: { issues: IssueSummary[] }) {
           cards={issues.filter((issue) => issue.status === status)}
           dragged={dragged}
           onDrag={setDragged}
-        />
+        >
+          {status === 'todo' && canCreate && (
+            <CreateIssueDialog status="todo" sprintId={newIssueSprintId}>
+              <Button variant="ghost" size="icon" aria-label="Tambah issue ke Todo">
+                <Plus aria-hidden />
+              </Button>
+            </CreateIssueDialog>
+          )}
+        </BoardColumn>
       ))}
     </div>
   );
@@ -38,9 +53,11 @@ interface BoardColumnProps {
   cards: IssueSummary[];
   dragged: IssueSummary | null;
   onDrag: (issue: IssueSummary | null) => void;
+  /** Tombol di judul kolom. */
+  children: ReactNode;
 }
 
-function BoardColumn({ status, cards, dragged, onDrag }: BoardColumnProps) {
+function BoardColumn({ status, cards, dragged, onDrag, children }: BoardColumnProps) {
   const { isReadOnly } = useCurrentProject();
   const { requestMove, isMoving } = useIssueMoves();
   /** Urutan tempat kartu akan jatuh, dihitung tanpa kartu yang sedang digeser. */
@@ -105,13 +122,7 @@ function BoardColumn({ status, cards, dragged, onDrag }: BoardColumnProps) {
           {cards.length}
           <span className="sr-only"> issue</span>
         </span>
-        {status === 'todo' && !isReadOnly && (
-          <CreateIssueDialog status="todo">
-            <Button variant="ghost" size="icon" aria-label="Tambah issue ke Todo">
-              <Plus aria-hidden />
-            </Button>
-          </CreateIssueDialog>
-        )}
+        {children}
       </div>
       {cards.map((card) => (
         <Fragment key={card.id}>

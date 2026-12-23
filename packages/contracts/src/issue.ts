@@ -15,7 +15,8 @@ export const issueLabelsSchema = z
   .array(z.string().trim().min(1).max(30, 'Satu label maksimal 30 karakter.'))
   .max(10, 'Maksimal 10 label.');
 
-const issueFieldsSchema = z.strictObject({
+/** Isian yang bisa diubah pengguna. Form di web juga memakainya. */
+export const issueFieldsSchema = z.strictObject({
   type: issueTypeSchema,
   title: z.string().trim().min(1, 'Judul wajib diisi.').max(200, 'Judul maksimal 200 karakter.'),
   description: longTextSchema,

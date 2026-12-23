@@ -52,6 +52,9 @@ export function IssueTable({ issues }: { issues: IssueSummary[] }) {
                 >
                   {issue.title}
                 </IssueLink>
+                {issue.sprint && (
+                  <span className="block text-muted-foreground">{issue.sprint.name}</span>
+                )}
               </td>
               <td className="hidden @3xl:table-cell">
                 <TypeBadge type={issue.type} />

@@ -17,6 +17,8 @@ interface ConfirmDialogProps {
   title: string;
   description: ReactNode;
   confirmLabel: string;
+  /** Pakai `default` untuk tindakan yang tidak menghilangkan apa pun. */
+  variant?: 'default' | 'destructive';
   /** Tombol pembuka dialog. Fokus dikembalikan ke sini saat dialog ditutup. */
   triggerRef: RefObject<HTMLButtonElement | null>;
   isPending: boolean;
@@ -30,6 +32,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel,
+  variant = 'destructive',
   triggerRef,
   isPending,
   error,
@@ -55,7 +58,7 @@ export function ConfirmDialog({
               Batal
             </Button>
           </DialogClose>
-          <Button variant="destructive" size="lg" disabled={isPending} onClick={onConfirm}>
+          <Button variant={variant} size="lg" disabled={isPending} onClick={onConfirm}>
             {isPending ? 'Memproses…' : confirmLabel}
           </Button>
         </DialogFooter>

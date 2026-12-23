@@ -1,7 +1,7 @@
 'use client';
 
 import {
-  createIssueSchema,
+  issueFieldsSchema,
   issueLabelsSchema,
   issuePrioritySchema,
   issueTypeSchema,
@@ -15,7 +15,7 @@ import { useAssignees, useLabels } from '@/lib/issues';
 import { ISSUE_PRIORITY_LABELS, ISSUE_TYPE_LABELS } from '@/lib/labels';
 
 /** Isian form selalu berupa teks, jadi label dan penanggung jawab diubah dulu. */
-export const issueFormSchema = createIssueSchema.omit({ status: true }).extend({
+export const issueFormSchema = issueFieldsSchema.extend({
   labels: z
     .string()
     .transform((text) => text.split(',').filter((name) => name.trim() !== ''))

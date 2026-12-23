@@ -17,7 +17,7 @@ export function useIssueFilters() {
 
   function setFilters(next: ListIssuesQuery) {
     const params = toSearchParams(next);
-    for (const name of ['view', 'issue']) {
+    for (const name of ['view', 'issue', 'sprint']) {
       const value = searchParams.get(name);
       if (value) {
         params.set(name, value);
@@ -33,7 +33,7 @@ export function useIssueFilters() {
 }
 
 /** Membuat tautan ke halaman yang sama dengan satu parameter diganti atau dihapus. */
-export function useHrefWith(name: 'issue' | 'view') {
+export function useHrefWith(name: 'issue' | 'view' | 'sprint') {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 

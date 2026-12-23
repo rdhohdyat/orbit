@@ -2,7 +2,10 @@ import type {
   IssuePriority,
   IssueStatus,
   IssueType,
+  IssueTransition,
   ProjectStatus,
+  SprintScope,
+  SprintStatus,
   WorkspaceRole,
 } from '@orbit/contracts';
 
@@ -39,4 +42,22 @@ export const ISSUE_PRIORITY_LABELS: Record<IssuePriority, string> = {
   medium: 'Sedang',
   high: 'Tinggi',
   urgent: 'Mendesak',
+};
+
+/** Perpindahan manual tidak perlu keterangan. */
+export const TRANSITION_SOURCE_LABELS: Record<IssueTransition['source'], string | null> = {
+  manual: null,
+  sprint_start: 'Sprint dimulai',
+  sprint_close: 'Sprint ditutup',
+};
+
+export const SPRINT_STATUS_LABELS: Record<SprintStatus, string> = {
+  planned: 'Direncanakan',
+  active: 'Aktif',
+  closed: 'Ditutup',
+};
+
+export const SPRINT_SCOPE_LABELS: Record<SprintScope, string> = {
+  initial: 'Rencana awal',
+  added: 'Tambahan',
 };

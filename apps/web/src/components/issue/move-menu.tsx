@@ -26,6 +26,7 @@ interface MoveMenuProps {
 /** Cara memindahkan kartu tanpa menggeser, termasuk dengan keyboard. */
 export function MoveMenu({ issue, column = [], children }: MoveMenuProps) {
   const { requestMove, isMoving } = useIssueMoves();
+  const waitingFor = issue.sprint?.status === 'planned' ? issue.sprint.name : null;
   const index = column.findIndex((card) => card.id === issue.id);
   const above = column[index - 1];
   const below = index === -1 ? undefined : column[index + 1];
@@ -37,11 +38,18 @@ export function MoveMenu({ issue, column = [], children }: MoveMenuProps) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
         <DropdownMenuLabel>Pindahkan ke</DropdownMenuLabel>
-        {getNextStatuses(issue.status).map((status) => (
-          <DropdownMenuItem key={status} onSelect={() => requestMove({ issue, toStatus: status })}>
-            <StatusBadge status={status} />
-          </DropdownMenuItem>
-        ))}
+        {waitingFor ? (
+          <DropdownMenuItem disabled>Menunggu {waitingFor} dimulai</DropdownMenuItem>
+        ) : (
+          getNextStatuses(issue.status).map((status) => (
+            <DropdownMenuItem
+              key={status}
+              onSelect={() => requestMove({ issue, toStatus: status })}
+            >
+              <StatusBadge status={status} />
+            </DropdownMenuItem>
+          ))
+        )}
         {(above || below) && <DropdownMenuSeparator />}
         {above && (
           <DropdownMenuItem

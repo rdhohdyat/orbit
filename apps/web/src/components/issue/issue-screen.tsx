@@ -22,7 +22,9 @@ interface IssueScreenProps {
 /** Bagian yang sama untuk Backlog dan Board: filter, data issue, dan panel detail. */
 export function IssueScreen({ hasStatusFilter, toolbar, children }: IssueScreenProps) {
   const { filters, setFilters } = useIssueFilters();
-  const query: ListIssuesQuery = hasStatusFilter ? filters : { ...filters, status: undefined };
+  const query: ListIssuesQuery = hasStatusFilter
+    ? { ...filters, sprint: undefined }
+    : { ...filters, status: undefined };
   const issues = useIssues(query);
   const openIssue = useOpenIssue();
 

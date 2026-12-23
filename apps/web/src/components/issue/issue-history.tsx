@@ -4,7 +4,7 @@ import { useCurrentProject } from '@/lib/current-project';
 import { QueryState } from '@/components/query-state';
 import { formatDateTime } from '@/lib/dates';
 import { useIssueTransitions } from '@/lib/issues';
-import { ISSUE_STATUS_LABELS } from '@/lib/labels';
+import { ISSUE_STATUS_LABELS, TRANSITION_SOURCE_LABELS } from '@/lib/labels';
 
 export function IssueHistory({ issueId }: { issueId: string }) {
   const { workspace } = useCurrentProject();
@@ -24,6 +24,9 @@ export function IssueHistory({ issueId }: { issueId: string }) {
                   <p>
                     {ISSUE_STATUS_LABELS[item.fromStatus]} → {ISSUE_STATUS_LABELS[item.toStatus]}
                   </p>
+                  {TRANSITION_SOURCE_LABELS[item.source] && (
+                    <p>{TRANSITION_SOURCE_LABELS[item.source]}</p>
+                  )}
                   {item.reason && <p className="whitespace-pre-line">Alasan: {item.reason}</p>}
                   <p className="text-muted-foreground">
                     {item.actor.name} · {formatDateTime(item.createdAt, workspace.timezone)}

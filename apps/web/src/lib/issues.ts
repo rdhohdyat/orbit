@@ -15,14 +15,14 @@ import type {
   ListIssuesQuery,
   UpdateIssueInput,
 } from '@orbit/contracts';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { useCurrentProject } from './current-project';
 import { apiGet, apiSend, apiSendAndRead } from './api-client';
 import { workspaceKey } from './workspaces';
 
 /** Alamat API dan kunci cache untuk proyek yang sedang dibuka. */
-function useProjectScope() {
+export function useProjectScope() {
   const { workspace, project } = useCurrentProject();
   return {
     path: `/api/workspaces/${workspace.id}/projects/${project.id}`,
@@ -137,6 +137,7 @@ export function useMoveIssue() {
   const lists = { queryKey: [...key, 'list'] };
 
   return useMutation({
+    mutationKey: [...key, 'move'],
     mutationFn: ({ issue, ...move }: IssueMove) =>
       apiSendAndRead(
         'POST',
@@ -162,6 +163,15 @@ export function useMoveIssue() {
     onSuccess: (moved) => queryClient.setQueryData([...key, 'detail', moved.number], moved),
     onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
   });
+}
+
+/**
+ * Tetap `true` saat pengguna pindah dari Backlog ke Board sebelum perpindahan
+ * selesai disimpan. Tanpa ini, perpindahan berikutnya memakai versi lama.
+ */
+export function useIsMovingIssue(): boolean {
+  const { key } = useProjectScope();
+  return useIsMutating({ mutationKey: [...key, 'move'] }) > 0;
 }
 
 function applyMove(issues: IssueSummary[], move: IssueMove): IssueSummary[] {
