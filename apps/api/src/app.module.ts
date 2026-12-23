@@ -5,12 +5,23 @@ import { ConfigModule } from './config/config.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { ProjectsModule } from './modules/projects/projects.module.js';
 import { SessionGuard } from './modules/sessions/session.guard.js';
 import { SessionsModule } from './modules/sessions/sessions.module.js';
 import { UsersModule } from './modules/users/users.module.js';
+import { WorkspacesModule } from './modules/workspaces/workspaces.module.js';
 
 @Module({
-  imports: [ConfigModule, DatabaseModule, HealthModule, SessionsModule, UsersModule, AuthModule],
+  imports: [
+    ConfigModule,
+    DatabaseModule,
+    HealthModule,
+    SessionsModule,
+    UsersModule,
+    AuthModule,
+    WorkspacesModule,
+    ProjectsModule,
+  ],
   providers: [
     // Berlaku untuk semua rute dan dijalankan sesuai urutan ini.
     { provide: APP_GUARD, useClass: OriginGuard },
