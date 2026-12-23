@@ -1,15 +1,16 @@
 import { Body, Controller, Get, Post } from '@nestjs/common';
-import type { INestApplication } from '@nestjs/common';
-import request from 'supertest';
-import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { ZodValidationPipe } from '../src/common/zod-validation.pipe.js';
+import { Public } from '../src/modules/sessions/session.decorators.js';
 import { createTestApp } from './create-test-app.js';
+import type { TestApp } from './create-test-app.js';
+import { createClient } from './test-client.js';
 
 const bodySchema = z.object({ name: z.string().min(1) });
 
 /** Controller khusus tes untuk memancing setiap jenis error. */
+@Public()
 @Controller('test-errors')
 class TestErrorsController {
   @Get('unexpected')
@@ -24,7 +25,7 @@ class TestErrorsController {
 }
 
 describe('format error API', () => {
-  let app: INestApplication<App>;
+  let app: TestApp;
 
   beforeAll(async () => {
     app = await createTestApp({ controllers: [TestErrorsController] });
@@ -35,7 +36,7 @@ describe('format error API', () => {
   });
 
   it('tidak membocorkan detail error yang tidak terduga', async () => {
-    const response = await request(app.getHttpServer()).get('/api/test-errors/unexpected');
+    const response = await createClient(app).get('/api/test-errors/unexpected');
 
     expect(response.status).toBe(500);
     expect(response.body).toEqual({
@@ -45,9 +46,7 @@ describe('format error API', () => {
   });
 
   it('menyebut kolom yang tidak valid', async () => {
-    const response = await request(app.getHttpServer())
-      .post('/api/test-errors/validation')
-      .send({ name: '' });
+    const response = await createClient(app).post('/api/test-errors/validation').send({ name: '' });
 
     expect(response.status).toBe(400);
     expect(response.body).toMatchObject({
@@ -57,7 +56,7 @@ describe('format error API', () => {
   });
 
   it('menolak JSON yang rusak dengan 400', async () => {
-    const response = await request(app.getHttpServer())
+    const response = await createClient(app)
       .post('/api/test-errors/validation')
       .set('Content-Type', 'application/json')
       .send('{"name":');
@@ -67,7 +66,7 @@ describe('format error API', () => {
   });
 
   it('memakai format yang sama untuk rute yang tidak ada', async () => {
-    const response = await request(app.getHttpServer()).get('/api/tidak-ada');
+    const response = await createClient(app).get('/api/tidak-ada');
 
     expect(response.status).toBe(404);
     expect(response.body).toMatchObject({ code: 'NOT_FOUND' });

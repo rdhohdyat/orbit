@@ -2,7 +2,7 @@
 
 Aplikasi untuk mengelola issue dan sprint tim software, dengan aktivitas GitHub yang terhubung ke papan Kanban. Kebutuhan lengkapnya ada di [ORBIT.md](ORBIT.md).
 
-**Status:** Sprint 0 (fondasi). Belum ada fitur produk.
+**Status:** Sprint 1 sedang dikerjakan. Yang sudah tersedia: daftar, verifikasi email, masuk, reset password, dan pengaturan akun.
 
 ## Menjalankan dari nol
 
@@ -37,8 +37,11 @@ pnpm dev
 | Alamat                         | Isi                         |
 | ------------------------------ | --------------------------- |
 | http://localhost:3000          | Web                         |
+| http://localhost:3000/status   | Status API dan database     |
 | http://localhost:4000/api/docs | Dokumentasi API             |
 | http://localhost:8025          | Email yang dikirim di lokal |
+
+Buat akun di http://localhost:3000/register, lalu buka tautan verifikasinya di http://localhost:8025.
 
 ## Struktur
 
