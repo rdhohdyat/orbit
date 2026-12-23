@@ -109,11 +109,95 @@ form .btn{height:38px}
 .brandMini{display:none}.title{font-weight:600}.foot{margin-top:13px}.card .avatar{width:23px;height:23px}
 @media(max-width:650px){.brandMini{display:flex;gap:4px;align-items:center;font-size:18px;letter-spacing:-.7px;font-weight:700}.brandMini svg{height:24px;width:24px}.crumb{display:none}#showSide{padding:0 8px}input,textarea,select{font-size:16px}#hero{padding-left:14px}}
 @media(max-width:365px){.brandMini{font-size:0;gap:0}.heroText .meta{max-width:145px}.heroText .track{width:37px}header{gap:3px}.heroText .flex{flex-wrap:wrap}h1{font-size:20px}}
+
+/* Development context stays with the sprint, including in the compact list. */
+#hero{min-height:117px;border-radius:12px 12px 0 0}
+#signals{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:8px 14px;background:#fcfbff;flex-wrap:wrap}
+.repoBtn,.signal,.prlink,.copyCode{display:inline-flex;align-items:center;gap:7px;padding:7px 9px;font-size:12.5px;font-weight:550;line-height:1.35}
+.repoBtn{min-width:0;overflow-wrap:anywhere;color:#353151}
+.repoBtn svg:first-child{width:19px;height:19px}
+.signal{color:#4e5066;gap:6px}
+.signal b{font-weight:650;font-size:12px;background:#edecf5;border-radius:5px;min-width:19px;padding:2px 4px;text-align:center}
+.signal[aria-pressed=true]{color:#5038ba;background:#ebe5ff}.signal[aria-pressed=true] b{background:white}
+.good{color:#087c5c}.danger{color:#ba3645}.violet{color:#6542cb}.amber{color:#a85b12}.blue{color:#275fa8}
+.indicator{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block;flex:none}
+.signals{display:flex;flex-wrap:wrap;align-items:center;margin-left:auto;gap:3px}
+.signal svg,.gitrow svg,.copyCode svg{width:15px;height:15px}.signal span,.gitrow span{display:inline-flex;align-items:center;gap:4px}
+.tools{min-height:66px}
+.card .title{margin:8px 0 10px}
+.gitrow{display:flex;align-items:center;gap:6px;font-size:12px;margin-top:11px;border-top:1px solid #ededf4;padding-top:10px;flex-wrap:wrap;font-weight:550}
+.gitrow .gitlabel{margin-left:auto}
+.gitsmall{font-size:12px;display:inline-flex;gap:4px;align-items:center}.gitsmall svg{width:15px;height:15px}
+.card .foot{margin-top:12px}
+.drawer{--pad:23px}
+dialog.drawer{width:min(464px,100%);padding:var(--pad)}
+.drawer .dialogHead{margin-bottom:8px}
+.headingTitle{font-size:20px;letter-spacing:-.42px;line-height:1.35;font-weight:670;overflow-wrap:anywhere}
+.issueMeta{font-size:12.5px;color:var(--muted);flex-wrap:wrap;margin-top:13px}
+.issueMeta .avatar{width:21px;height:21px}
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin:15px 0 19px}
+.tabs button{padding:10px 3px;border-radius:0;font-weight:560;color:var(--muted);border-bottom:2px solid transparent}
+.tabs button.chosen{color:#5839cb;border-color:#6544d8}
+.devBox{padding:14px;border:1px solid var(--line);border-radius:10px;margin:13px 0;display:grid;gap:10px}
+.devBox svg,.gitHeading svg{width:16px;height:16px}
+.detailLine{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}
+.detailLine small{font-size:12.5px}
+.detailLine strong{font-weight:600}
+.codeText{font:12px/1.45 Consolas,monospace;overflow-wrap:anywhere}
+.copyCode{justify-content:space-between;max-width:100%;background:var(--soft);font-size:12px;min-width:0}
+.visit{color:#5c3dc9;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:550}
+.visit:hover{text-decoration:underline}
+.prTitle{font-size:14px;font-weight:625;overflow-wrap:anywhere}
+.stateLabel{font-size:12px;display:inline-flex;align-items:center;gap:4px;border-radius:5px;background:#f4f3f8;padding:3px 6px}
+.qaBox{background:#f5f2ff;border:1px solid #e2dcfb;border-radius:10px;padding:15px;display:grid;gap:10px;margin:14px 0}
+.qaBox .actions{flex-wrap:wrap;justify-content:flex-start}
+.qaBox .btn:not(.primary){background:white;border-color:#d9d1f0}
+.logLine{display:flex;gap:9px;margin:13px 0;font-size:13px;align-items:baseline;overflow-wrap:anywhere}
+.logLine:before{content:"";width:7px;height:7px;display:block;flex:none;border-radius:50%;background:#aaa0d5}
+.subtitle{font-size:12px;color:var(--muted);line-height:1.55}
+.ghConfig{padding:12px 0;display:grid;gap:10px}
+.connection{display:flex;align-items:center;gap:9px;padding:8px;font-size:13px;flex-wrap:wrap}
+.demoLine{font-size:12px;color:#655c83;padding:9px 11px;background:#f6f4fc;border-radius:7px}
+#sub .indicator{margin-left:auto}
+#qaError:empty{display:none}.qaBox textarea{min-height:68px}
+.ghConfig .actions{justify-content:start;flex-wrap:wrap}
+#devBody[hidden],#details[hidden]{display:none!important}
+[disabled]{opacity:.58;cursor:not-allowed}
+@media(max-width:1250px){
+ #signals{gap:3px;padding:6px}.signals{gap:1px}.signal,.repoBtn{padding:7px 5px;font-size:12px}
+ .gitrow{font-size:11.5px;gap:4px}
+}
+@media(max-width:940px){
+ #signals{padding:8px 10px;justify-content:center}.signals{margin:0 auto}.signal,.repoBtn,.copyCode,.tabs button{min-height:44px}
+}
+@media(max-width:700px){
+ .signals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:0 5px}
+ .signal{justify-content:flex-start;gap:5px}.signal b{margin-left:auto}
+ #signals{justify-content:flex-start;padding:4px 9px}.repoBtn{width:100%;justify-content:start;border-bottom:1px solid var(--line);border-radius:0}
+ .repoBtn svg:last-child{margin-left:auto}.signal svg{width:14px}
+ .row .gitsmall{grid-column:2;grid-row:1}
+ .drawer{--pad:16px}.qaBox .btn,.ghConfig .btn{min-height:44px}.devBox{padding:12px}
+ .gitrow{font-size:13px}.headingTitle{font-size:19px}
+}
+@media(max-width:375px){.signal{font-size:11.5px;gap:3px}.signal svg{display:none}}
+
+#projectTabs{display:flex;gap:23px;border-bottom:1px solid var(--line);margin-top:7px}
+#projectTabs button{font-size:13px;padding:10px 1px;min-height:40px;border-bottom:2px solid transparent;border-radius:0;color:#626378}
+#projectTabs button.chosen{border-color:var(--p);color:var(--p);font-weight:630}
+#projectTabs button svg{width:15px}
+#projectTabs button:hover,.tabs button:hover{background:#f9f8ff}
+@media(max-width:700px){#projectTabs{gap:0;justify-content:space-between}#projectTabs button{min-height:44px;padding:8px 3px}#projectTabs button svg{display:none}.devBox .btn{min-height:44px}}
+@media(max-width:420px){.signals .signal{font-size:12px}#projectTabs button{font-size:12px}}
+#board.filtered{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}
+#board.filtered .lane{width:100%;max-width:400px}
+@media(max-width:650px){#board.filtered{grid-template-columns:1fr}#board.filtered .lane{max-width:none}}
 </style></head>
 <body>
 <div id="shell"><div id="shade"></div><aside id="side"></aside>
 <main><header id="top"></header><section id="scroll" aria-label="Ruang kerja">
 <div id="hero"><canvas aria-hidden="true"></canvas><div id="intro" class="heroText"></div></div>
+<div id="signals"></div>
+<nav id="projectTabs" aria-label="Tab proyek"></nav>
 <div class="tools" id="tools"></div>
 <div id="board"></div>
 </section></main></div>
@@ -121,6 +205,7 @@ form .btn{height:38px}
 <div id="toast" role="status" hidden></div>
 <script>
 const icons={"Sunrise":"<path d=\"M12 2v8\"/><path d=\"m4.93 10.93 1.41 1.41\"/><path d=\"M2 18h2\"/><path d=\"M20 18h2\"/><path d=\"m19.07 10.93-1.41 1.41\"/><path d=\"M22 22H2\"/><path d=\"m8 6 4-4 4 4\"/><path d=\"M16 18a4 4 0 0 0-8 0\"/>","PanelLeft":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/>","ChevronsUpDown":"<path d=\"m7 15 5 5 5-5\"/><path d=\"m7 9 5-5 5 5\"/>","LayoutGrid":"<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>","CircleUserRound":"<path d=\"M17.925 20.056a6 6 0 0 0-11.851.001\"/><circle cx=\"12\" cy=\"11\" r=\"4\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>","Users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","ChevronDown":"<path d=\"m6 9 6 6 6-6\"/>","ShoppingBag":"<path d=\"M16 10a4 4 0 0 1-8 0\"/><path d=\"M3.103 6.034h17.794\"/><path d=\"M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z\"/>","Layers":"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"/><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"/><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"/>","Orbit":"<path d=\"M20.341 6.484A10 10 0 0 1 10.266 21.85\"/><path d=\"M3.659 17.516A10 10 0 0 1 13.74 2.152\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"19\" cy=\"5\" r=\"2\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/>","ChartNoAxesCombined":"<path d=\"M12 16v5\"/><path d=\"M16 14v7\"/><path d=\"M20 10v11\"/><path d=\"m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15\"/><path d=\"M4 18v3\"/><path d=\"M8 14v7\"/>","Keyboard":"<path d=\"M10 8h.01\"/><path d=\"M12 12h.01\"/><path d=\"M14 8h.01\"/><path d=\"M16 12h.01\"/><path d=\"M18 8h.01\"/><path d=\"M6 8h.01\"/><path d=\"M7 16h10\"/><path d=\"M8 12h.01\"/><rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"/>","Settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","Search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","Plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","CircleDashed":"<path d=\"M10.1 2.182a10 10 0 0 1 3.8 0\"/><path d=\"M13.9 21.818a10 10 0 0 1-3.8 0\"/><path d=\"M17.609 3.721a10 10 0 0 1 2.69 2.7\"/><path d=\"M2.182 13.9a10 10 0 0 1 0-3.8\"/><path d=\"M20.279 17.609a10 10 0 0 1-2.7 2.69\"/><path d=\"M21.818 10.1a10 10 0 0 1 0 3.8\"/><path d=\"M3.721 6.391a10 10 0 0 1 2.7-2.69\"/><path d=\"M6.391 20.279a10 10 0 0 1-2.69-2.7\"/>","CircleDot":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/>","CircleEllipsis":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M17 12h.01\"/><path d=\"M12 12h.01\"/><path d=\"M7 12h.01\"/>","CircleCheck":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>","Bug":"<path d=\"M12 20v-9\"/><path d=\"M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z\"/><path d=\"M14.12 3.88 16 2\"/><path d=\"M21 21a4 4 0 0 0-3.81-4\"/><path d=\"M21 5a4 4 0 0 1-3.55 3.97\"/><path d=\"M22 13h-4\"/><path d=\"M3 21a4 4 0 0 1 3.81-4\"/><path d=\"M3 5a4 4 0 0 0 3.55 3.97\"/><path d=\"M6 13H2\"/><path d=\"m8 2 1.88 1.88\"/><path d=\"M9 7.13V6a3 3 0 1 1 6 0v1.13\"/>","Boxes":"<path d=\"M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z\"/><path d=\"m7 16.5-4.74-2.85\"/><path d=\"m7 16.5 5-3\"/><path d=\"M7 16.5v5.17\"/><path d=\"M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z\"/><path d=\"m17 16.5-5-3\"/><path d=\"m17 16.5 4.74-2.85\"/><path d=\"M17 16.5v5.17\"/><path d=\"M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z\"/><path d=\"M12 8 7.26 5.15\"/><path d=\"m12 8 4.74-2.85\"/><path d=\"M12 13.5V8\"/>","SquareCheck":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"m9 12 2 2 4-4\"/>","CircleAlert":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"/><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"/>","CalendarDays":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/>","MessageSquare":"<path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\"/>","Columns3":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"M15 3v18\"/>","List":"<path d=\"M3 5h.01\"/><path d=\"M3 12h.01\"/><path d=\"M3 19h.01\"/><path d=\"M8 5h13\"/><path d=\"M8 12h13\"/><path d=\"M8 19h13\"/>","ListFilter":"<path d=\"M2 5h20\"/><path d=\"M6 12h12\"/><path d=\"M9 19h6\"/>","ArrowDownUp":"<path d=\"m3 16 4 4 4-4\"/><path d=\"M7 20V4\"/><path d=\"m21 8-4-4-4 4\"/><path d=\"M17 4v16\"/>","X":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","Check":"<path d=\"M20 6 9 17l-5-5\"/>"};
+Object.assign(icons, {"GitPullRequest":"<circle cx=\"18\" cy=\"18\" r=\"3\"/><circle cx=\"6\" cy=\"6\" r=\"3\"/><path d=\"M13 6h3a2 2 0 0 1 2 2v7\"/><line x1=\"6\" x2=\"6\" y1=\"9\" y2=\"21\"/>","MessageSquare":"<path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\"/>","CircleX":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/>","FlaskConical":"<path d=\"M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2\"/><path d=\"M6.453 15h11.094\"/><path d=\"M8.5 2h7\"/>","GitMerge":"<circle cx=\"18\" cy=\"18\" r=\"3\"/><circle cx=\"6\" cy=\"6\" r=\"3\"/><path d=\"M6 21V9a9 9 0 0 0 9 9\"/>","Clock":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>","RefreshCw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","Copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","ExternalLink":"<path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>","Undo2":"<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>","GitBranch":"<path d=\"M15 6a9 9 0 0 0-9 9V3\"/><circle cx=\"18\" cy=\"6\" r=\"3\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/>","GitCommitHorizontal":"<circle cx=\"12\" cy=\"12\" r=\"3\"/><line x1=\"3\" x2=\"9\" y1=\"12\" y2=\"12\"/><line x1=\"15\" x2=\"21\" y1=\"12\" y2=\"12\"/>","Github":"<path fill=\"currentColor\" stroke=\"none\" d=\"M12 1a11.2 11.2 0 0 0-3.54 21.83c.56.1.76-.25.76-.54v-2.1c-3.1.68-3.76-1.32-3.76-1.32-.51-1.3-1.25-1.64-1.25-1.64-1-.69.08-.67.08-.67 1.13.08 1.72 1.16 1.72 1.16 1 1.73 2.63 1.23 3.27.94.1-.73.4-1.23.72-1.51-2.48-.28-5.1-1.25-5.1-5.54 0-1.22.44-2.23 1.16-3.01-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.68 10.68 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96a4.39 4.39 0 0 1 1.17 3.01c0 4.3-2.62 5.25-5.12 5.53.41.35.76 1.03.76 2.08v3.07c0 .29.2.65.77.54A11.2 11.2 0 0 0 12 1\"/>"})
 const $=id=>document.getElementById(id)
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const icon=name=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>'
@@ -182,7 +267,7 @@ const raw=[
  [51,0,2,'Buat endpoint riwayat transaksi',1,1,2,20,0],
  [55,0,0,'Perbaiki tampilan keranjang di layar kecil',0,1,4,21,2],
  [59,0,2,'Tulis skenario uji untuk kupon',3,0,3,22,0],
- [42,1,0,'Tombol bayar tetap aktif setelah diklik',0,3,0,17,5],
+ [42,2,0,'Tombol bayar tetap aktif setelah diklik',0,3,2,17,5],
  [48,1,1,'Validasi stok sebelum checkout',1,2,2,18,2],
  [52,1,2,'Desain halaman pembayaran berhasil',2,1,3,20,1],
  [39,2,2,'Integrasi API ongkos kirim',1,2,4,17,4],
@@ -198,11 +283,152 @@ const notes={42:'Klik tombol Bayar dua kali ketika jaringan lambat. Tombol harus
 const make=()=>raw.map(([id,s,t,title,l,p,a,d,c])=>({id,s,t,title,l,p,a,d,c,note:notes[id]||'',messages:[]}))
 let issues=make(),page='Sprint aktif',list=false,filter={},order='manual',drag=null,back,dirty=false,timer
 const modal=$('modal'),board=$('board'),compact=()=>innerWidth<=1100
-const names=['Sprint aktif','Backlog','Issue saya','Laporan','Dashboard']
+const names=['Sprint aktif','Backlog','Issue saya','Laporan','Dashboard','Sprint']
 const code=i=>'TOK-'+i.id
 const btn=(act,label,ic,cls='btn',attrs='')=>`<button type="button" class="${cls}" data-do="${act}" ${attrs}>${ic?icon(ic):''}${label}</button>`
 const mini=(act,name,ic)=>btn(act,'',ic,'ic',`title="${name}" aria-label="${name}"`)
 const link=(name,ic,n='')=>btn('page:'+name,name+(n!==''?'<span class="sp"></span><span class="count">'+n+'</span>':''),ic,'link'+(page===name?' current':''))
+
+// Local demo. GitHub credentials, source code and network calls never enter this page.
+const repo='studio-pagi/toko-online'
+const gitStates=['Terhubung','Belum terhubung','Akses ditolak','Data belum diperbarui']
+let connection=0,automatic=true,synced='10.42',focusIssue=null,signalFilter=-1,account=true
+const available=()=>account&&(connection===0||connection===3)
+const gitIcon=(name,color='')=>'<span class="'+color+'">'+icon(name)+'</span>'
+const gitTone=()=>!account||connection===1?'muted':connection===2?'danger':connection===3?'amber':'good'
+const syncLabel=()=>!account?'Akun belum terhubung':gitStates[connection]
+const signalNames=['Menunggu review','Perlu revisi','Checks gagal','Menunggu QA']
+const signalIcons=['GitPullRequest','MessageSquare','CircleX','FlaskConical']
+const tones=['blue','amber','danger','violet']
+function attach(id,n,branch,sha,state,check,summary){
+ const i=issues.find(x=>x.id===id)
+ i.git={n,branch,sha,state,check,summary,reviewer:3}
+ i.log=[state==='Merged'?'PR #'+n+' digabung ke main.':state==='Revisi'?'Rani meminta perubahan pada PR #'+n+'.':'PR #'+n+' ditautkan ke '+code(i)+'.']
+ if(i.s===3)i.log.unshift('Sari menyetujui hasil pengujian.')
+}
+attach(42,128,'fix/TOK-42-payment-button','b82c3df','Merged',3,'Cegah pembayaran ganda')
+attach(48,131,'feat/TOK-48-stock','b7d2a15','Revisi',2,'Periksa stok saat checkout')
+attach(52,134,'feat/TOK-52-success','9dc45a1','Draft',1,'Halaman konfirmasi')
+attach(39,125,'feat/TOK-39-shipping','aec6714','Open',3,'Hitung tarif per kurir')
+attach(44,130,'feat/TOK-44-summary','3ea2f8e','Open',2,'Ringkasan belanja')
+attach(35,118,'chore/TOK-35-staging','188ffe2','Merged',3,'Konfigurasi staging')
+attach(36,119,'fix/TOK-36-total','5ef109c','Merged',3,'Pembulatan harga')
+attach(38,122,'feat/TOK-38-address','c94221e','Merged',3,'Form alamat')
+const waiting=i=>i.s===2&&i.git?.state==='Merged'&&!i.git.qa
+const matches=(i,k)=>available()&&i.git&&[i.git.state==='Open',i.git.state==='Revisi'||i.git.qa==='fail',i.git.check===2,waiting(i)][k]
+function signals(){
+ const box=$('signals')
+ box.hidden=!['Sprint aktif','Dashboard','Laporan','Sprint'].includes(page)
+ const repoText=available()?repo:syncLabel()
+ box.innerHTML=btn('github',esc(repoText)+'<span class="indicator '+gitTone()+'" title="'+syncLabel()+'"></span>'+icon('ChevronDown'),'Github','repoBtn','title="Pengaturan integrasi GitHub"')+
+ (available()?'<div class="signals">'+signalNames.map((name,k)=>btn('signal:'+k,gitIcon(signalIcons[k],tones[k])+name+'<b>'+issues.filter(i=>i.s!==4&&matches(i,k)).length+'</b>','','signal','aria-pressed="'+(signalFilter===k&&page===names[0])+'"')).join('')+'</div>':'<small>Hubungkan GitHub untuk melihat aktivitas kode.</small>')
+}
+const checkLabels=['Belum ada','Berjalan','Gagal','3/3']
+function gitInfo(i,short=false){
+ const g=i.git
+ if(!available()||!g)return ''
+ const pr=gitIcon(g.state==='Merged'?'GitMerge':'GitPullRequest',g.state==='Merged'?'violet':'good')+'#'+g.n
+ const label=i.s===3?g.state:waiting(i)?'Menunggu QA':g.qa==='fail'?'Revisi QA':g.state==='Open'?'Review':g.state
+ const ck='<span class="'+['muted','amber','danger','good'][g.check]+'">'+icon(['CircleDashed','Clock','CircleX','CircleCheck'][g.check])+checkLabels[g.check]+'</span>'
+ if(short)return '<span class="gitsmall">'+pr+ck+'</span>'
+ return '<span class="gitrow"><span>'+pr+'</span>'+ck+'<span class="gitlabel '+(waiting(i)?'violet':label.includes('Revisi')?'amber':'muted')+'">'+label+'</span></span>'
+}
+function config(){
+ const view=available()
+ show('Integrasi GitHub',`
+ <div class="demoLine">Simulasi lokal sebagai Admin Studio Pagi. Tidak ada akun atau repositori asli yang diakses.</div>
+ <div class="ghConfig">
+ <div class="detailLine"><strong>Akun pribadi</strong>${btn('account',account?'Putuskan akun':'Tautkan akun','Github')}</div>
+ <div class="detailLine"><strong>Toko Online</strong><span class="flex"><span class="indicator ${gitTone()}"></span>${syncLabel()}</span></div>
+ ${view?'<div class="devBox"><div class="flex">'+icon('Github')+'<strong>'+repo+'</strong></div><small>Sinkronisasi berhasil terakhir pukul '+synced+'</small></div>':''}
+ ${account&&connection===1?'<label>Instalasi GitHub App<select><option>Studio Pagi</option></select></label><label>Repositori untuk Toko Online<select><option>'+repo+'</option></select></label>':''}
+ ${account?'<div class="actions">'+(view?btn('resync','Sinkronkan ulang','RefreshCw')+btn('disconnect','Putuskan','','btn danger'):btn('connect',connection===2?'Pulihkan akses':'Hubungkan repositori','Github','btn primary'))+'</div>':''}
+ </div>
+ ${view?'<div class="metric"><label class="flex"><input style="width:17px;height:17px;accent-color:var(--p)" id="auto" type="checkbox" '+(automatic?'checked':'')+'>Perbarui status Kanban otomatis</label><p class="subtitle">Push dan review dapat memindahkan kartu. Hanya penguji yang menandai Done setelah merge.</p></div>':''}
+ <div class="ghConfig">${account?fields('Simulasikan kondisi koneksi','state',gitStates,connection):''}
+ <small id="syncNote" role="status"></small></div>`)
+ if($('auto'))$('auto').onchange=e=>{automatic=e.target.checked;$('syncNote').textContent=automatic?'Otomatisasi aktif.':'Papan sekarang dikelola manual.'}
+ const select=modal.querySelector('[name=state]')
+ if(select)select.onchange=()=>{connection=+select.value;resetSignals();config()}
+}
+function resetSignals(){signalFilter=-1;refresh()}
+function tabs(i){
+ return '<div class="headingTitle">'+esc(i.title)+'</div><div class="flex issueMeta">'+avatar(i.a)+team[i.a]+'<span class="divider"></span>'+status(i.s)+statuses[i.s]+'</div><nav class="tabs" aria-label="Panel issue">'+btn('detail','Detail','SquareCheck','chosen')+btn('dev','Development'+(available()&&i.git?' · #'+i.git.n:''),'Github','')+'</nav>'
+}
+function selectPane(dev){
+ modal.querySelector('[data-do="detail"]').classList.toggle('chosen',!dev)
+ modal.querySelector('[data-do="dev"]').classList.toggle('chosen',dev)
+ $('details').hidden=dev;$('devBody').hidden=!dev
+ if(dev)development(focusIssue)
+ modal.scrollTop=0
+}
+const line=(label,value)=>'<div class="detailLine"><small>'+label+'</small>'+value+'</div>'
+function eventName(i){
+ const g=i.git
+ if(i.s===3||i.s===4)return ''
+ if(!g)return i.s===0||i.s===1?'Push branch':''
+ if(g.qa==='fail')return 'Push perbaikan'
+ if(g.state==='Draft')return 'Buka PR'
+ if(g.state==='Revisi')return 'Minta review ulang'
+ if(g.state==='Open')return g.check===2?'Perbaiki checks':'Merge PR'
+ return ''
+}
+function simulate(i,revise=false){
+ if(!available()||connection!==0||!eventName(i))return
+ if(dirty&&!confirm('Batalkan perubahan detail dan jalankan simulasi?'))return
+ let g=i.git,action=revise?'Minta revisi':eventName(i),target=i.s
+ if(action.startsWith('Push')){
+  const history=i.log||[],n=200+i.id+history.length
+  attach(i.id,n,(i.t===0?'fix/':'feat/')+code(i),'ef2b'+n,'Draft',1,'Perubahan untuk '+code(i))
+  i.log=history;g=i.git;target=1
+ }else if(revise){g.state='Revisi';target=1}
+ else if(g.state==='Revisi'||g.state==='Draft'){g.state='Open';g.check=3;target=2}
+ else if(g.check===2){g.sha='a78f'+g.n;g.check=3}
+ else{g.state='Merged';g.check=3}
+ let outcome='Status kartu tetap '+statuses[i.s]
+ if(automatic&&target!==i.s&&allowMove(i,target)){
+   i.s=target;outcome='Kartu otomatis berpindah ke '+statuses[i.s]
+ }
+ i.log.unshift(action+' · PR #'+g.n+'. '+outcome+'.')
+ refresh();editor(i)
+}
+function development(i){
+ const el=$('devBody'),g=i.git
+ if(!available()){
+  el.innerHTML='<p class="demoLine">'+syncLabel()+'. Detail GitHub disembunyikan.</p>';return
+ }
+ const branch=g?.branch||((i.t===0?'fix/':'feat/')+code(i))
+ let html='<div class="detailLine"><strong class="flex">'+icon('Github')+repo+'</strong><small class="'+gitTone()+'">'+syncLabel()+'</small></div><p class="subtitle">Demo lokal · Sinkronisasi terakhir '+synced+'</p>'+
+ '<div class="devBox">'+line(g?'Branch':'Saran branch',btn('copy','<span class="codeText">'+branch+'</span>'+icon('Copy'),'','copyCode','title="Salin nama branch" aria-label="Salin nama branch"'))+
+ (g?line('Commit terbaru','<span class="codeText">'+g.sha+'</span>')+'<p>'+g.summary+'</p>':'<p class="subtitle">Belum ada aktivitas GitHub. Gunakan kode '+code(i)+' pada nama branch, commit, atau judul PR.</p>')+'</div>'
+ if(g){
+  const link=location.href.split('#')[0]+'#pr-'+i.id+'-'+g.n+'-'+g.sha+'-'+g.state+'-'+g.check
+  const checks=['Unit tests','TypeScript','Build'].map((x,j)=>'<span class="flex">'+gitIcon(g.check===2&&j===0?'CircleX':g.check===1?'Clock':'CircleCheck',g.check===2&&j===0?'danger':g.check===1?'amber':'good')+x+'</span>').join('')
+  html+='<div class="devBox"><div class="detailLine"><b class="flex">'+icon(g.state==='Merged'?'GitMerge':'GitPullRequest')+'Pull request #'+g.n+'</b><span class="stateLabel violet">'+(g.state==='Revisi'?'Perlu revisi':g.state)+'</span></div><div class="prTitle">'+code(i)+' · '+g.summary+'</div>'+
+  line('Reviewer','<span class="flex">'+avatar(g.reviewer)+team[g.reviewer]+'</span>')+line('Checks · '+g.sha,'<b>'+['Belum ada','Berjalan','1 gagal','3 lulus'][g.check]+'</b>')+
+  '<div class="flex subtitle" style="flex-wrap:wrap">'+checks+'</div><a class="visit" href="'+esc(link)+'" target="_blank" rel="noopener">Buka di GitHub (simulasi) '+icon('ExternalLink')+'</a></div>'
+  if(waiting(i))html+='<div class="qaBox"><h3 class="flex violet">'+icon('FlaskConical')+'Menunggu QA</h3><p>Uji hasil merge <b>'+g.sha+'</b> sebelum menandai pekerjaan selesai.</p><div class="actions">'+btn('pass','Lulus QA','Check','btn primary')+btn('reject','Kembalikan','Undo2')+'</div><form id="rejectForm" hidden><label>Alasan pengembalian<textarea name="why" required maxlength="400"></textarea></label><button class="btn primary">Kirim ke In Progress</button></form></div>'
+ }
+ if(eventName(i)&&connection===0)html+='<div class="devBox"><b>Simulasi GitHub</b><p class="subtitle">Otomatisasi '+(automatic?'aktif':'nonaktif')+'. Perubahan hanya terjadi di mockup.</p><div class="flex" style="flex-wrap:wrap">'+btn('simulate',eventName(i),'GitBranch')+(g?.state==='Open'?btn('revise','Minta revisi','MessageSquare'):'')+'</div></div>'
+ if(i.log?.length)html+='<h3>Riwayat aktivitas</h3>'+i.log.map(x=>'<div class="logLine">'+esc(x)+'</div>').join('')
+ el.innerHTML=html
+ if($('rejectForm'))$('rejectForm').onsubmit=e=>{e.preventDefault();const reason=e.target.why.value.trim();if(reason)qa(false,reason);else e.target.why.focus()}
+}
+function qa(pass,reason){
+ const i=focusIssue
+ if(!waiting(i)||!available())return
+ if(dirty&&!confirm('Batalkan perubahan detail untuk mencatat QA?'))return
+ i.git.qa=pass?'pass':'fail'
+ i.s=pass?3:1;i.log.unshift(pass?'QA lulus untuk '+i.git.sha+'.':'QA mengembalikan '+i.git.sha+' ke In Progress. '+reason)
+ dirty=false;dismiss();refresh();toast(code(i)+' · '+statuses[i.s])
+}
+function prPreview(){
+ const [id,n,sha,state,check]=location.hash.slice(4).split('-'),i=issues.find(x=>x.id===Number(id))
+ if(!/^\d+$/.test(n)||!/^\w+$/.test(sha)||!['Merged','Revisi','Open','Draft'].includes(state))return
+ const g={n,sha,state,check:Number(check),reviewer:3,branch:i?.git?.branch||'TOK-'+Number(id),summary:i?.git?.summary||'Perubahan TOK-'+Number(id)}
+ show('Pull request #'+g.n,'<div class="demoLine">Pratinjau lokal GitHub dengan data fiktif. Tidak terhubung ke GitHub.</div><div class="devBox"><b>'+repo+'</b><h2>'+g.summary+'</h2><p class="codeText">'+g.branch+' → main</p>'+line('Status',g.state)+line('Commit',g.sha)+line('Checks',checkLabels[g.check])+line('Reviewer',team[g.reviewer])+'</div>'+btn('close','Kembali ke Orbit','Orbit','btn primary'))
+}
+
 function nav(){
  $('side').innerHTML=`<div class="brand flex">${logo}Orbit<span class="sp"></span>${mini('side','Ciutkan menu','PanelLeft')}</div>
  ${btn('workspace','<span class="tile">'+icon('Sunrise')+'</span><span>Studio Pagi<small>Workspace demo</small></span><span class="sp"></span>'+icon('ChevronsUpDown'),'','workspace')}
@@ -211,6 +437,8 @@ function nav(){
  <div class="group">Proyek</div>
  ${btn('project','Toko Online<span class="sp"></span>'+icon('ChevronDown'),'ShoppingBag','link project','aria-expanded="true"')}
  <nav class="sub" id="sub" aria-label="Toko Online">${link('Backlog','Layers')}${link('Sprint aktif','Orbit')}${link('Laporan','ChartNoAxesCombined')}</nav>
+ <div class="group">Integrasi</div>
+ ${btn('github','GitHub<span class="sp"></span><span class="indicator '+gitTone()+'" title="'+syncLabel()+'"></span>','Github','link')}
  <div class="sp" style="min-height:36px"></div>
  ${btn('keys','Pintasan keyboard','Keyboard','link')}
  ${btn('settings','Pengaturan','Settings','link')}
@@ -229,33 +457,42 @@ const prio=p=>'<span class="pri" aria-label="Prioritas '+priorities[p]+'" title=
 const due=i=>'<span class="date">'+icon(i.s===3?'CircleCheck':'CalendarDays')+i.d+' Jun</span>'
 function card(i,tab){
  const title='<span class="title">'+esc(i.title)+'</span>',tags='<span class="tags">'+tag(i.l)+'</span>'
- return btn('issue:'+i.id,tab?ref(i)+title+tags+'<span class="status">'+status(i.s)+statuses[i.s]+'</span>'+due(i)+prio(i.p)+avatar(i.a):
- '<span class="flex">'+ref(i)+'<span class="sp"></span>'+prio(i.p)+'</span>'+title+tags+
+ return btn('issue:'+i.id,tab?ref(i)+title+gitInfo(i,true)+tags+'<span class="status">'+status(i.s)+statuses[i.s]+'</span>'+due(i)+prio(i.p)+avatar(i.a):
+ '<span class="flex">'+ref(i)+'<span class="sp"></span>'+prio(i.p)+'</span>'+title+tags+gitInfo(i)+
  '<span class="flex foot">'+due(i)+(i.c?'<span>'+icon('MessageSquare')+i.c+'</span>':'')+avatar(i.a)+'</span>','',tab?'row':'card','draggable="'+(!tab)+'" id="issue'+i.id+'"')
 }
 const track=(x,n)=>'<span class="track"><span style="width:'+100*x/(n||1)+'%"></span></span>'
 function render(){
+ const tabs=$('projectTabs')
+ tabs.hidden=page==='Dashboard'||page==='Issue saya'
+ tabs.innerHTML=[['Backlog','Layers'],['Board','Columns3'],['Sprint','Orbit'],['Laporan','ChartNoAxesCombined']].map(([label,ic],k)=>btn('tab:'+k,label,ic,([1,0,5,3][k]===names.indexOf(page))?'chosen':'')).join('')
+ signals()
  const sprint=page===names[0],stats=names.indexOf(page)>2,backlog=page===names[1]
  const all=issues.filter(i=>i.s!==4),done=all.filter(i=>i.s===3).length
  const intro=sprint?'<span class="flag">Aktif</span>':''
- $('intro').innerHTML='<div class="flex"><h1>'+(sprint?'Sprint 04':page)+'</h1>'+intro+'</div><div class="meta">'+(sprint?icon('CalendarDays')+'10 – 23 Jun 2026<span class="divider"></span>'+track(done,all.length)+done+' dari '+all.length+' selesai':esc(['','Belum dijadwalkan','Ditugaskan ke Ridho','Sprint 04 · Checkout stabil','Studio Pagi · Toko Online'][names.indexOf(page)]))+'</div>'
+ $('intro').innerHTML='<div class="flex"><h1>'+(sprint?'Sprint 04':page==='Sprint'?'Sprint 04 · Checkout stabil':page)+'</h1>'+intro+'</div><div class="meta">'+(sprint?icon('CalendarDays')+'10 – 23 Jun 2026<span class="divider"></span>'+track(done,all.length)+done+' dari '+all.length+' selesai':esc(['','Belum dijadwalkan','Ditugaskan ke Ridho','Sprint 04 · Checkout stabil','Studio Pagi · Toko Online','10 – 23 Jun 2026'][names.indexOf(page)]))+'</div>'
  $('tools').hidden=stats
  if(stats){
   board.className='list'
+  if(page==='Sprint'){
+   board.innerHTML='<h2 style="margin:24px 0 8px">Tujuan sprint</h2><p>Pastikan alur checkout aman dari pesanan ganda dan kesalahan stok.</p><h2 style="margin:24px 0 8px">Cakupan sprint · '+all.length+' issue</h2><p class="muted">'+done+' selesai · '+(all.length-done)+' tersisa</p>'+all.map(i=>card(i,true)).join('')
+   return
+  }
   const metric=(key,n,total)=>'<div class="metric"><div class="flex"><b>'+key+'</b><span class="sp"></span>'+n+' / '+total+'</div>'+track(n,total)+'</div>'
   board.innerHTML='<h2 style="margin:26px 0 8px">Progres sprint</h2>'+metric('Issue selesai',done,all.length)+statuses.slice(0,3).map((x,k)=>metric(x,all.filter(i=>i.s===k).length,all.length)).join('')+'<h2 style="margin:28px 0 8px">'+(page==='Laporan'?'Selesai per anggota':'Pekerjaan tim')+'</h2>'+team.map((name,k)=>{let mine=all.filter(i=>i.a===k);return metric(name,mine.filter(i=>i.s===3).length,mine.length)}).join('')+btn('page:Sprint aktif','Buka papan sprint','Columns3','btn primary','style="margin-top:20px"')
   return
  }
- const filtered=Object.keys(filter).length>0,tab=list||!sprint
+ const filtered=Object.keys(filter).length>0||(sprint&&signalFilter>=0),tab=list||!sprint
  $('tools').innerHTML=(sprint?'<div class="switch">'+btn('board','Papan','Columns3',list?'':'on')+btn('list','Daftar','List',list?'on':'')+'</div>':'<h2>'+ (backlog?'Daftar issue':'Pekerjaan saya')+'</h2>')+
  '<span class="sp"></span>'+(page==='Issue saya'?'':'<div class="people">'+team.map((n,k)=>btn('user:'+k,avatar(k),'',filter.a===k?'picked':'','title="Filter '+n+'" aria-label="Filter '+n+'"')).join('')+'</div><span class="divider"></span>')+
- btn('filter','<span class="optional">Filter</span>'+(filtered?Object.keys(filter).length:''),'ListFilter','btn'+(filtered?' active':''),'aria-label="Filter issue"')+
+ btn('filter','<span class="optional">Filter</span>'+(filtered?Object.keys(filter).length+Number(sprint&&signalFilter>=0):''),'ListFilter','btn'+(filtered?' active':''),'aria-label="Filter issue"')+
  btn('sort','<span class="optional">'+({manual:'Urutkan',p:'Prioritas',d:'Tenggat'})[order]+'</span>','ArrowDownUp','btn'+(order!=='manual'?' active':''),'aria-label="Urutkan issue"')
- let data=issues.filter(i=>(sprint?i.s!==4:backlog?i.s===4:i.a===0)&&Object.entries(filter).every(([k,v])=>i[k]===v))
+ let data=issues.filter(i=>(!sprint||signalFilter<0||matches(i,signalFilter))&&(sprint?i.s!==4:backlog?i.s===4:i.a===0)&&Object.entries(filter).every(([k,v])=>i[k]===v))
  if(order!=='manual')data.sort((a,b)=>order==='p'?b.p-a.p:a.d-b.d)
- board.className=tab?'list':''
+ board.className=tab?'list':filtered?'filtered':''
  board.innerHTML=tab?data.map(i=>card(i,true)).join(''):[0,1,2,3].map(k=>{
   const items=data.filter(i=>i.s===k)
+  if(filtered&&!items.length)return ""
   return `<section class="lane" data-lane="${k}"><div class="flex laneHead">${status(k)}<h3>${statuses[k]}</h3><span class="num">${items.length}</span><span class="sp"></span>${mini('add:'+k,'Tambah issue di '+statuses[k],'Plus')}</div><div class="stack">${items.map(i=>card(i,false)).join('')}</div>${btn('add:'+k,'Tambah issue','Plus','add')}</section>`
  }).join('')
  if(!data.length)board.innerHTML='<div class="empty">Tidak ada issue yang cocok.'+(filtered?btn('reset','Hapus filter','X'):btn('create','Buat issue','Plus'))+'</div>'
@@ -280,25 +517,30 @@ modal.oncancel=e=>{e.preventDefault();dismiss()}
 modal.onclick=e=>{if(e.target===modal){const b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dismiss()}}
 function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,2500)}
 function editor(item,s){
+ focusIssue=item
  const i=item||{title:'',note:'',s,t:2,l:0,a:filter.a??0,p:1,d:20}
  if(item)back='issue'+item.id
- show(item?ref(item):'Buat issue',`<form id="edit" class="fields">
+ show(item?ref(item):'Buat issue',`${item?tabs(i):''}<div id="details"><form id="edit" class="fields">
  <label>Judul issue<input name="title" required maxlength="115" pattern=".*\\S.*" value="${esc(i.title)}" ${item?'':'autofocus'} placeholder="Apa yang perlu dikerjakan?"></label>
  <div class="pair">${fields('Status','s',statuses,i.s)}${fields('Prioritas','p',priorities,i.p)}</div>
  ${fields('Penanggung jawab','a',team,i.a)}
  <div class="pair">${fields('Jenis issue','t',types,i.t)}${fields('Label','l',labels,i.l)}</div>
  <label>Tenggat<input required name="d" type="date" min="2026-06-01" max="2026-06-30" value="2026-06-${String(i.d).padStart(2,'0')}"></label>
  <label>Deskripsi<textarea name="note" placeholder="Tambahkan detail implementasi…">${esc(i.note)}</textarea></label>
- ${actions(item?'Simpan perubahan':'Buat issue')}</form>`+(item&&i.c?'<div class="metric"><h3>Komentar ('+i.c+')</h3>'+Array.from({length:i.c},(_,j)=>'<p class="flex" style="margin-top:14px">'+avatar((i.a+j+1)%5)+'<small>'+['Bisa dicek di staging?','Sudah saya coba di Chrome.','Saya tambahkan skenario untuk layar kecil.','Mohon cek juga saat jaringan lambat.','Siap, saya uji ulang.'][j]+'</small></p>').join('')+'</div>':''),!!item)
+ ${actions(item?'Simpan perubahan':'Buat issue')}</form>`+(item&&i.c?'<div class="metric"><h3>Komentar ('+i.c+')</h3>'+Array.from({length:i.c},(_,j)=>'<p class="flex" style="margin-top:14px">'+avatar((i.a+j+1)%5)+'<small>'+['Bisa dicek di staging?','Sudah saya coba di Chrome.','Saya tambahkan skenario untuk layar kecil.','Mohon cek juga saat jaringan lambat.','Siap, saya uji ulang.'][j]+'</small></p>').join('')+'</div>':'')+'</div><div id="devBody" hidden></div>',!!item)
+ if(item&&item.git&&available())selectPane(true)
+ if(item)for(const option of $('edit').elements.s.options)option.disabled=!allowMove(item,+option.value)
  $('edit').oninput=()=>dirty=true
  $('edit').onsubmit=e=>{
   e.preventDefault();const values=Object.fromEntries(new FormData(e.target))
   for(let k of ['s','t','l','p','a'])values[k]=Number(values[k])
   values.d=Number(values.d.slice(-2))
+  if(item&&!allowMove(item,values.s)){alert('Perubahan status ini tidak tersedia. Periksa urutan Kanban dan hasil QA pada tab Development.');return}
+  if(item&&item.s===3&&values.s===1&&item.git?.state==='Merged')item.git.qa='fail'
   if(item)Object.assign(item,values)
   else issues.unshift({...values,id:Math.max(...issues.map(x=>x.id))+1,c:0})
   dirty=false;dismiss()
-  if(!item){page=values.s===4?'Backlog':'Sprint aktif';filter={};$('scroll').scrollTop=0}
+  if(!item){signalFilter=-1;page=values.s===4?'Backlog':'Sprint aktif';filter={};$('scroll').scrollTop=0}
   refresh();toast(item?'Perubahan disimpan': 'Issue baru dibuat')
   if(item)$('issue'+item.id)?.focus({preventScroll:true})
  }
@@ -311,6 +553,12 @@ function search(){
 function filters(){
  show('Filter issue','<form id="filters">'+(page==='Issue saya'?'':fields('Penanggung jawab','a',team,filter.a,true))+fields('Prioritas','p',priorities,filter.p,true)+fields('Label','l',labels,filter.l,true)+fields('Jenis','t',types,filter.t,true)+actions('Terapkan',btn('reset','Reset','','btn'))+'</form>')
  $('filters').onsubmit=e=>{e.preventDefault();filter={};for(const [k,v] of new FormData(e.target))if(v!=='')filter[k]=Number(v);dismiss();render()}
+}
+function allowMove(i,s){
+ if(s===i.s)return true
+ if(i.s===3&&s===1&&i.git?.state==='Merged')return true
+ if(i.s===2&&available()&&i.git&&(s===3||waiting(i)))return false
+ return [[1,4],[2],[1,3],[1],[0]][i.s].includes(s)
 }
 function toggleSide(open){
  document.body.classList.toggle('menu',open)
@@ -327,7 +575,28 @@ document.addEventListener('click',e=>{
  const [act,v]=b.dataset.do.split(':')
  if(!['side','project'].includes(act)&&document.body.classList.contains('menu'))toggleSide(false)
  switch(act){
+ case 'github':config();break
+ case 'simulate':simulate(focusIssue);break
+ case 'revise':simulate(focusIssue,true);break
+ case 'signal':{
+  if(page!==names[0]){go(names[0]);signalFilter=-1}
+  signalFilter=signalFilter===+v?-1:+v;filter={};render();break
+ }
+ case 'resync':synced=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});connection=0;refresh();config();$('syncNote').textContent='Data demo berhasil disinkronkan.';break
+ case 'disconnect':if(confirm('Putuskan repositori dari proyek demo?')){connection=1;resetSignals();config()}break
+ case 'account':account=!account;resetSignals();config();break
+ case 'connect':connection=0;resetSignals();config();$('syncNote').textContent='Repositori demo terhubung.';break
+ case 'dev':selectPane(true);break
+ case 'detail':selectPane(false);break
+ case 'copy':{
+  const value=b.querySelector('.codeText').textContent
+  navigator.clipboard.writeText(value).then(()=>{b.innerHTML='<span class="codeText">'+value+'</span>'+icon('Check');b.title='Disalin'}).catch(()=>{prompt('Salin nama branch',value)})
+  break
+ }
+ case 'pass':qa(true);break
+ case 'reject':$('rejectForm').hidden=false;$('rejectForm').why.focus();break
  case 'page':go(v);break
+ case 'tab':go(names[[1,0,5,3][+v]]);break
  case 'side':if(compact())toggleSide(!document.body.classList.contains('menu'));else document.body.classList.toggle('collapsed');break
  case 'project':$('sub').hidden=!$('sub').hidden;b.setAttribute('aria-expanded',!$('sub').hidden);b.lastElementChild.style.transform=$('sub').hidden?'rotate(-90deg)':'';break
  case 'workspace':show('Studio Pagi','<p>Workspace demo untuk tim pengembangan Toko Online. Perubahan hanya berlaku sampai halaman dimuat ulang.</p><div class="metric">Proyek aktif <b>Toko Online</b></div>'+btn('team','Lihat anggota','Users','result'));break
@@ -342,7 +611,7 @@ document.addEventListener('click',e=>{
  case 'board':case 'list':list=act==='list';render();break
  case 'user':if(filter.a===+v)delete filter.a;else filter.a=+v;render();break
  case 'filter':filters();break
- case 'reset':filter={};dismiss();render();break
+ case 'reset':filter={};signalFilter=-1;dismiss();render();break
  case 'sort':show('Urutkan issue',['Urutan manual','Prioritas tertinggi','Tenggat terdekat'].map((name,k)=>btn('order:'+['manual','p','d'][k],name,order===['manual','p','d'][k]?'Check':'ArrowDownUp','result')).join(''));break
  case 'order':order=v;dismiss();render();break
  }
@@ -364,6 +633,8 @@ board.ondrop=e=>{
  e.preventDefault();const lane=e.target.closest('.lane');if(!lane||!drag)return
  const i=issues.find(x=>x.id===drag),dest=e.target.closest('.card')
  if(dest?.id==='issue'+drag){clearDrag();return}
+ if(!allowMove(i,+lane.dataset.lane)){clearDrag();drag=null;toast(waiting(i)?'Gunakan keputusan QA di Development':'Perpindahan status tidak diizinkan');return}
+ if(i.s===3&&+lane.dataset.lane===1&&i.git?.state==='Merged')i.git.qa='fail'
  issues.splice(issues.indexOf(i),1);i.s=+lane.dataset.lane
  let place=dest?issues.findIndex(x=>'issue'+x.id===dest.id):issues.length
  if(dest&&e.clientY>dest.getBoundingClientRect().top+dest.offsetHeight/2)place++
@@ -371,6 +642,7 @@ board.ondrop=e=>{
 }
 window.onresize=()=>{if(!compact()){document.querySelector('main').inert=false;toggleSide(false)}}
 refresh()
+if(location.hash.startsWith('#pr-'))prPreview()
 new ResizeObserver(landscape).observe($('hero'))
 </script></body><!-- Lucide icons license
 ISC License

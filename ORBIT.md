@@ -1,12 +1,14 @@
 # Orbit — Software Development Management Platform
 
-**Versi 0.4 · Draf kebutuhan produk dan rancangan teknis**
+**Versi 0.5 · Draf kebutuhan produk dan rancangan teknis**
 
 **Fitur unggulan Orbit adalah integrasi GitHub.** Saat membuka sebuah issue, tim dapat melihat perubahan kode yang terkait, siapa yang perlu bertindak, dan apakah hasilnya sudah diuji. Developer cukup mencantumkan kode issue di GitHub. Orbit menghubungkan aktivitas tersebut ke kartu Kanban dan laporan sprint.
 
 **Tujuan MVP** adalah memperagakan satu siklus nyata dari bug di backlog sampai perbaikan yang lolos QA (pengujian kualitas). Dari papan desktop, tim bisa membedakan kode yang masih dikerjakan, menunggu review, gagal dalam pemeriksaan otomatis, atau sudah digabung dan menunggu pengujian. Keputusan akhir tetap di tangan tim.
 
-Setiap organisasi memiliki workspace terpisah. Proyek tanpa GitHub tetap bisa memakai Kanban secara manual, dengan atau tanpa sprint. Integrasi GitHub wajib tersedia pada rilis MVP, tetapi pemasangannya opsional per proyek.
+Setiap organisasi memiliki workspace terpisah. Proyek tanpa GitHub tetap bisa memakai Kanban secara manual, dengan atau tanpa sprint. Integrasi GitHub wajib tersedia sebelum MVP dinyatakan selesai, tetapi pemasangannya opsional per proyek.
+
+**Tujuan proyek.** Orbit dibangun sebagai portofolio, bahan belajar software engineering, dan alat kerja pribadi. Kode ditulis dengan bantuan agent. Karena struktur proyek ini akan dijadikan referensi untuk proyek berikutnya, pilih cara yang lebih mudah dibaca ketika ada dua cara yang sama benarnya.
 
 **Istilah utama**
 
@@ -20,7 +22,7 @@ Setiap organisasi memiliki workspace terpisah. Proyek tanpa GitHub tetap bisa me
 ## Cara memakai dokumen ini
 
 - Gunakan kode `FR` saat membuat tiket fitur dan kode `U` saat menulis pengujian. Contoh tiket awal adalah “FR-02 · Buat workspace beserta Owner” dengan pengujian U-02 dan U-03.
-- **MVP** (*Minimum Viable Product*) adalah versi pertama yang bisa dipakai tim. Fitur fase 2 dan 3 dapat dikerjakan setelah alur utama stabil.
+- **MVP** (*Minimum Viable Product*) adalah versi pertama yang bisa dipakai tim. MVP dibangun lewat empat **rilis** kecil di bagian 7, dan setiap rilis bisa didemokan. Fitur fase 2 dan 3 dikerjakan setelah rilis 4 stabil.
 - Ide produk dan modul berasal dari pembahasan Orbit. Pembagian detail per fase, matriks izin, aturan bisnis, dan rancangan teknis merupakan **usulan awal**. Bagian terakhir mencatat keputusan yang masih terbuka.
 - Jika keputusan berubah, perbarui aturan, pengujian terkait, dan riwayat perubahan dalam dokumen ini.
 
@@ -121,8 +123,8 @@ Sketsa memperlihatkan sebagian kolom papan. Tata letak berikut menjadi usulan aw
 | Bilah atas | Pemilih workspace, jalur proyek aktif, pencarian berdasarkan kode atau judul, tombol buat issue, dan menu akun |
 | Sidebar kiri | Bisa diciutkan. Tampilkan Dashboard, Issue saya, proyek yang boleh diakses, dan Pengaturan. Tandai lokasi aktif |
 | Tab kerja | Backlog, Board, Sprint, dan Laporan dalam proyek yang sama. Pertahankan filter, urutan, dan posisi gulir tiap tab selama sesi |
-| Area utama | Backlog memakai tabel dengan kolom kode, judul, jenis, prioritas, penanggung jawab, dan status. Board memakai kartu yang bisa digeser atau dipindah lewat menu |
-| Panel kanan | Klik issue untuk membuka detail, ubah atribut tanpa meninggalkan daftar, dan salin tautan langsung. Tampilkan status penyimpanan dan peringatan jika perubahan belum tersimpan |
+| Area utama | Backlog memakai tabel dengan kolom kode, judul, jenis, prioritas, penanggung jawab, dan status. Board memakai kartu yang bisa digeser atau dipindah lewat menu. Tombol tambah issue hanya ada di Backlog dan kolom Todo |
+| Panel kanan | Klik issue untuk membuka detail, ubah atribut tanpa meninggalkan daftar, dan salin tautan langsung. Tampilkan status penyimpanan dan peringatan jika perubahan belum tersimpan. Pada layar lebar, papan tetap terang dan bisa dipakai saat panel terbuka. Komentar dan jumlahnya baru ditampilkan pada fase 2 |
 | Development | Tampilkan ringkasan PR dan checks di kartu. Di panel kanan, pisahkan Detail dan Development. Tautan GitHub membuka tab baru agar posisi papan tetap terjaga |
 | Pengaturan proyek | Tampilkan repositori terhubung, pemilih otomatisasi, status sinkronisasi dan tombol pulihkan koneksi. Bedakan belum terhubung, belum ada aktivitas, akses ditolak, serta data yang belum diperbarui |
 | Tampilan visual | Gunakan baris ringkas, garis pemisah tipis, judul yang jelas, dan ikon konsisten. Beri teks pada indikator status agar maknanya tetap terbaca tanpa warna |
@@ -209,6 +211,7 @@ Orbit memakai *Role-Based Access Control* (RBAC), yaitu pemberian izin berdasark
 - Aturan perpindahan status (*state machine*) mengizinkan Backlog → Todo → In Progress → Review → Done. Review dapat kembali ke In Progress jika pengujian gagal. Issue Done dapat dibuka kembali ke In Progress dengan alasan. Backend menolak transisi lain tanpa mengubah kartu. Pengembalian ke backlog saat penutupan sprint mengikuti aturan khusus di bawah.
 - Satu proyek boleh memiliki beberapa sprint terencana dan maksimal satu sprint aktif. Setiap sprint memiliki nama, tujuan, tanggal mulai, tanggal selesai, dan status Planned, Active, atau Closed. Tanggal selesai tidak boleh mendahului tanggal mulai.
 - Saat merencanakan sprint, pilih issue Backlog dari proyek yang sama. Satu issue hanya boleh dijadwalkan di satu sprint terbuka. Saat sprint dimulai, pindahkan issue terpilih ke Todo dan catat cakupan awal. Owner atau Admin dapat menambahkan issue Backlog ke sprint aktif dengan mencatat perubahan cakupan.
+- Issue baru berstatus Backlog atau Todo. Jika dibuat di kolom Todo pada tampilan sprint aktif, issue langsung masuk sprint dan tercatat sebagai tambahan cakupan. Karena itu, tombol tersebut hanya tersedia bagi Owner dan Admin.
 - Tanpa sprint, tim dapat memindahkan issue dari Backlog ke Todo dan melanjutkan alur Kanban. Papan proyek menampilkan seluruh issue yang boleh dilihat. Filter sprint hanya menampilkan issue sprint yang dipilih.
 - Saat sprint ditutup, simpan daftar issue dan status akhirnya sebelum mengembalikan issue yang belum selesai ke Backlog. Simpan keduanya dalam satu transaksi. Laporan yang sudah ditutup tetap sama meskipun issue dibuka kembali.
 - Laporan penutupan menampilkan jumlah issue awal, tambahan, selesai dan belum selesai. Contoh, dari 5 issue awal dan 1 tambahan, jika 4 selesai maka 2 kembali ke backlog.
@@ -276,7 +279,7 @@ Setiap baris menggambarkan perilaku yang bisa diuji. Ini merupakan rencana pengu
 
 | Aspek | Penerapan yang diusulkan |
 | --- | --- |
-| Keamanan | Periksa izin di backend, validasi masukan saat aplikasi berjalan, simpan password sebagai hash, hindari pencatatan token dan password |
+| Keamanan | Periksa izin di backend, validasi masukan saat aplikasi berjalan, simpan password dan token sesi sebagai hash, hindari pencatatan token dan password |
 | Integritas data | Gunakan relasi database, aturan keunikan, dan transaksi untuk perubahan yang harus berhasil bersama |
 | Kinerja | Gunakan pagination untuk daftar panjang dan indeks berdasarkan pola pencarian. Ukur kueri lambat sebelum menambahkan cache |
 | Keandalan | Batasi waktu tunggu layanan eksternal dan pastikan percobaan ulang tidak menggandakan perubahan |
@@ -292,7 +295,7 @@ Setiap baris menggambarkan perilaku yang bisa diuji. Ini merupakan rencana pengu
 | Area | Standar saat menulis dan meninjau kode |
 | --- | --- |
 | Penamaan | Gunakan nama yang menjelaskan tujuan dalam istilah domain Orbit. Contohnya, `canMoveIssue` untuk pemeriksaan izin dan `moveIssue` untuk tindakan. |
-| Tanggung jawab | Pisahkan tampilan, aturan bisnis, dan akses data. Pada API, controller menerima permintaan, service menjalankan aturan bisnis, dan kode akses data menangani kueri. |
+| Tanggung jawab | Pisahkan tampilan, aturan bisnis, dan akses data. Pada API, controller menerima permintaan, service menjalankan aturan bisnis, dan repository menangani kueri. Lihat pola modul di bagian 6. |
 | Kesederhanaan | Pilih alur yang mudah ditelusuri. Satukan aturan bisnis yang sama agar tidak berubah di satu tempat saja. Buat abstraksi ketika tanggung jawabnya jelas. |
 | TypeScript | Aktifkan `strict`. Perlakukan masukan eksternal sebagai `unknown` sampai tervalidasi. Hindari `any` dan pemaksaan tipe dengan `as` untuk membungkam kesalahan compiler. |
 | Hak akses | Periksa izin di server untuk setiap operasi. Batasi kueri sesuai workspace dan proyek yang boleh diakses. Jangan mencatat password, token, atau isi permintaan sensitif. |
@@ -311,37 +314,88 @@ Saat Budi menyeret kartu ke Review, antarmuka mengirim permintaan dan menampilka
 - [ ] Masukan eksternal sudah divalidasi. Perubahan yang menyentuh data workspace telah diuji dengan akun yang berhak dan akun yang tidak berhak.
 - [ ] Pemeriksaan format, lint, tipe TypeScript, tes terkait, dan build aplikasi yang terdampak lulus. Kegagalan pemeriksaan membuat CI gagal.
 - [ ] Perubahan telah melalui code review. Dokumentasi API, aturan bisnis, dan langkah migrasi diperbarui jika terdampak.
+- [ ] Konsep baru yang dipakai sudah dijelaskan dengan bahasa sederhana, dan keputusan penting tercatat di `docs/keputusan`.
+- [ ] Pemilik proyek bisa menjelaskan alur fitur ini tanpa membaca ulang kodenya. Jika belum, bahas dulu sebelum lanjut ke tahap berikutnya.
 
 ## 6. Rancangan teknis awal
 
 Mulai dengan **Modular Monolith**. Backend dijalankan sebagai satu aplikasi dengan modul terpisah untuk akun, workspace, anggota, proyek, issue, sprint, integrasi GitHub, dan laporan. Setiap modul memiliki tanggung jawab bisnis yang jelas.
 
 ```text
-GitHub App → Webhook HTTPS → NestJS → Antrean persisten → Worker GitHub
+GitHub App → Webhook HTTPS → NestJS → Antrean pg-boss → Worker GitHub
                                                            ↓
 Browser → Next.js → NestJS REST API → Modul issue ←─────────┘
                           │               ↓
-                          │             Prisma → PostgreSQL
-                          ├── Fase 2 → Redis / BullMQ → Worker → Email
+                          │             Drizzle → PostgreSQL
+                          ├── Fase 2 → Antrean pg-boss → Worker → Email pengingat
                           ├── Fase 2 → WebSocket → Pembaruan papan
                           └── Fase 3 → Layanan AI → LLM API
 ```
 
 | Bagian | Pilihan awal |
 | --- | --- |
+| Struktur repo | Monorepo dengan pnpm workspaces, berisi `apps/web`, `apps/api`, dan `packages/contracts` |
 | Frontend | Next.js, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query |
 | Backend | NestJS, TypeScript, REST API, Zod untuk validasi, Swagger untuk dokumentasi |
-| GitHub (MVP) | GitHub App, REST API, webhook HTTPS, antrean persisten dan pemroses latar belakang |
-| Penyimpanan | PostgreSQL dan Prisma ORM |
+| Autentikasi | Sesi tersimpan di database dengan cookie httpOnly |
+| GitHub (rilis 3 dan 4) | GitHub App, REST API, webhook HTTPS dan pemroses latar belakang |
+| Penyimpanan | PostgreSQL dan Drizzle ORM versi stabil (0.45 per Desember 2026), bukan 1.0 beta |
+| Antrean | pg-boss, yang menyimpan pekerjaan di PostgreSQL |
 | Pengujian | Jest untuk logika dan integrasi, Playwright untuk alur pengguna di browser |
 | Rilis | Docker dan GitHub Actions untuk pengujian serta deployment otomatis |
-| Fase lanjutan | Redis untuk cache, BullMQ untuk antrean pekerjaan, WebSocket untuk pembaruan langsung, LLM API untuk AI |
+| Fase lanjutan | WebSocket untuk pembaruan langsung, LLM API untuk AI. Tambahkan Redis hanya jika pengukuran menunjukkan kebutuhan cache |
+
+### Alasan pilihan utama
+
+| Pilihan | Alasan | Konsekuensi |
+| --- | --- | --- |
+| Drizzle | Sintaksnya dekat dengan SQL, sehingga pemakaiannya sekaligus melatih PostgreSQL | Relasi dan kueri ditulis lebih eksplisit |
+| pg-boss | Antrean persisten tersedia tanpa menjalankan Redis | Beban antrean ikut ditanggung database |
+| Sesi di database | Akses bisa langsung dicabut saat pengguna keluar atau dikeluarkan (U-01 dan U-13) | Setiap permintaan memeriksa sesi ke database. Permintaan yang mengubah data perlu perlindungan CSRF |
+| `packages/contracts` | Frontend dan backend memakai skema Zod yang sama | Perubahan kontrak bisa memengaruhi kedua aplikasi |
+
+Catat setiap keputusan penting sebagai satu berkas pendek di `docs/keputusan`. Isinya masalah, pilihan, alasan, dan konsekuensi.
+
+### Struktur repo dan pola modul
+
+```text
+orbit/
+├── apps/
+│   ├── web/                  Next.js
+│   └── api/                  NestJS
+│       └── src/
+│           ├── database/     Skema Drizzle dan migrasi
+│           └── modules/
+│               └── issues/   Contoh modul
+├── packages/
+│   └── contracts/            Skema Zod dan tipe bersama
+└── docs/
+    └── keputusan/            Catatan keputusan
+```
+
+Semua modul backend memakai pembagian yang sama. Setelah memahami satu modul, modul lain bisa dibaca dengan cara serupa.
+
+| Berkas pada modul issue | Tanggung jawab |
+| --- | --- |
+| `issues.controller.ts` | Menerima permintaan HTTP, memvalidasi masukan, dan memanggil service |
+| `issues.service.ts` | Menjalankan alur bisnis, memeriksa izin, dan mengatur transaksi |
+| `issues.repository.ts` | Menjalankan kueri Drizzle yang dibatasi workspace dan proyek |
+| `issue-transitions.ts` | Aturan perpindahan status sebagai fungsi biasa, tanpa NestJS atau database, agar mudah diuji |
+
+Buat berkas aturan terpisah hanya jika modul memang punya aturan bisnis. Modul sederhana cukup memakai tiga berkas pertama.
+
+### Autentikasi
+
+- Saat pengguna masuk, server membuat token acak. Browser menyimpannya di cookie `httpOnly`, `Secure`, dan `SameSite=Lax`. Database hanya menyimpan hash token beserta masa berlakunya.
+- Keluar akan menghapus sesi. Reset password menghapus semua sesi pengguna tersebut.
+- Keanggotaan workspace diperiksa pada setiap permintaan dan tidak disimpan di dalam sesi. Dengan begitu, pencabutan akses berlaku pada permintaan berikutnya.
+- Server memeriksa asal permintaan (`Origin`) untuk setiap operasi yang mengubah data.
 
 ### Penerimaan dan pemulihan aktivitas GitHub
 
 1. **Hubungkan.** Gunakan GitHub App dengan izin baca minimum untuk metadata, isi repositori yang diperlukan untuk commit, pull request, dan checks. Pisahkan otorisasi akun pengguna dari pemasangan aplikasi pada repositori. Simpan kredensial di server dan verifikasi akses pengguna untuk permintaan yang menampilkan data privat.
 2. **Terima.** Endpoint `POST /webhooks/github` memeriksa tanda tangan pada isi permintaan asli sebelum memprosesnya. Periksa jenis, aksi, instalasi dan repositori. Tangani pencabutan instalasi berdasarkan ID instalasi walaupun tidak ada satu repositori spesifik.
-3. **Antrekan.** Simpan pengiriman yang valid secara persisten dengan kunci unik `X-GitHub-Delivery`. Beri respons sukses dalam 10 detik setelah penyimpanan berhasil. Jika gagal menyimpan, jangan mengakui keberhasilan. Jangan menyimpan token, kode sumber, atau seluruh isi webhook dalam log.
+3. **Antrekan.** Simpan pengiriman yang valid di `WebhookEvent` dengan kunci unik `X-GitHub-Delivery`, lalu buat pekerjaan pg-boss dalam transaksi yang sama. Beri respons sukses dalam 10 detik setelah penyimpanan berhasil. Jika gagal menyimpan, jangan mengakui keberhasilan. Jangan menyimpan token, kode sumber, atau seluruh isi webhook dalam log.
 4. **Proses.** Worker memeriksa ulang koneksi dan melihat kondisi terkini lewat API bila urutan meragukan. Pantau `push`, `pull_request`, `pull_request_review`, `check_run`, dan perubahan akses instalasi. Simpan tautan dan perubahan kartu secara konsisten dengan pemeriksaan versi. Gunakan aturan perpindahan yang sama dengan Kanban manual.
 5. **Pulihkan.** Catat status pemrosesan, jumlah percobaan, dan waktu sukses terakhir. Ulangi kegagalan sementara dengan jeda bertahap dan hormati batas API. Pengiriman sukses yang sama tidak diproses ulang. Pengiriman gagal boleh dicoba lagi tanpa menggandakan efek. Sinkronisasi manual memeriksa kembali tautan dan PR terkait yang terlewat sejak sinkronisasi terakhir.
 
@@ -352,6 +406,8 @@ Acuan implementasi GitHub meliputi [izin atas nama pengguna](https://docs.github
 | Entitas | Relasi atau aturan penting |
 | --- | --- |
 | User | Akun yang dapat bergabung ke beberapa workspace |
+| Session | Hash token, pemilik, dan masa berlaku. Dihapus saat keluar atau reset password |
+| AccountToken | Hash token sekali pakai untuk verifikasi email dan reset password, beserta masa berlaku dan waktu pemakaian |
 | Workspace, WorkspaceMember | Keanggotaan menghubungkan User dan Workspace serta menyimpan peran. Pasangan pengguna dan workspace harus unik |
 | Invitation | Menyimpan workspace, email tujuan, peran, masa berlaku, dan status |
 | Project, ProjectMember | Proyek dimiliki satu workspace. Keanggotaan proyek mengacu pada anggota workspace yang sama |
@@ -377,21 +433,34 @@ Acuan implementasi GitHub meliputi [izin atas nama pengguna](https://docs.github
 
 ## 7. Urutan pengembangan
 
-Rencana awal 30 hari ini merupakan perkiraan pengerjaan Orbit. Nomornya terpisah dari kurikulum harian di folder belajar.
+Pengembangan mengikuti urutan rilis tanpa tenggat hari. Sebuah rilis selesai jika semua skenario ujinya lulus, hasilnya sudah di-deploy, dan konsepnya sudah dipahami.
 
-| Hari proyek | Fokus | Hasil yang bisa diperiksa |
+| Rilis | Cakupan | Yang dipelajari | Skenario uji |
+| --- | --- | --- | --- |
+| 1 · Kanban manual | FR-01, FR-04, FR-05, FR-06, FR-16. Buat dan pilih workspace (FR-02), email akun (FR-08), riwayat perubahan status manual (FR-10), batas login dan reset password (FR-14) | NestJS, PostgreSQL, sesi, isolasi data, transaksi, CI dan deployment | U-01, U-02, U-03, U-06, U-07, U-08, U-09, U-12, U-14, U-18, U-19, U-20, U-21 |
+| 2 · Tim dan sprint | FR-03, FR-09, FR-12. Bergabung dan keluar workspace (FR-02), email undangan (FR-08), batas undangan (FR-14) | RBAC lengkap, aturan bisnis, penyimpanan laporan yang tidak berubah | U-04, U-05, U-10, U-11, U-13, U-15, U-16, U-17 |
+| 3 · GitHub mode baca | GH-01, GH-02, GH-06. Panel Development tanpa checks (GH-03) | GitHub App, webhook, antrean, *idempotency*, pencabutan akses | U-22, U-24, U-30, U-32, U-33, U-34 |
+| 4 · Otomatisasi dan QA | GH-04, GH-05, GH-07. Checks pada panel Development (GH-03), riwayat dari GitHub (FR-10) | Urutan peristiwa, konflik, pemulihan | U-23, U-25, U-26, U-27, U-28, U-29, U-31, U-35 |
+
+- Pemeriksaan peran Owner, Admin, dan Member sudah berjalan sejak rilis 1. Sebelum undangan tersedia, anggota lain untuk pengujian dibuat lewat data contoh (*seed*).
+- Fitur dari rilis berikutnya tidak ditampilkan sebagai tombol kosong. Misalnya, menu GitHub baru muncul pada rilis 3.
+- Pengiriman webhook ganda sudah diuji sejak rilis 3. U-31 diuji lengkap pada rilis 4 karena melibatkan perpindahan kartu.
+
+### Tahapan rilis 1
+
+Kerjakan satu tahap sampai selesai sebelum melanjutkan. Setiap tahap berisi kode, tes, dan penjelasan konsep barunya.
+
+| Tahap | Hasil yang bisa diperiksa | Konsep baru |
 | --- | --- | --- |
-| 1–3 | Alur utama, izin dan percobaan GitHub App | Repositori uji terhubung dan satu webhook valid diterima di lingkungan uji |
-| 4–7 | API, database, akun dan workspace | Keanggotaan serta isolasi dua workspace teruji |
-| 8–11 | Proyek, issue dan Kanban | Kartu manual dapat dipindahkan dan konflik terdeteksi |
-| 12–15 | Koneksi GitHub dan antrean | Izin pengguna terverifikasi, pengiriman duplikat aman, dan akses dapat dicabut |
-| 16–19 | Branch, commit, PR dan review | Alur TOK-42 terlihat di panel Development dan memperbarui papan |
-| 20–22 | Checks, QA dan laporan sprint | Merge masih menunggu QA. Laporan yang ditutup tetap konsisten |
-| 23–25 | Pengujian dan pemulihan | Skenario gagal, sinkronisasi ulang, dan izin lintas workspace diuji |
-| 26–27 | Docker, CI/CD, deployment | Demo memiliki endpoint HTTPS dan konfigurasi terpisah dari data nyata |
-| 28–30 | Cadangan waktu, dokumentasi dan demo | Peragakan alur lengkap dengan repositori uji serta satu kegagalan yang berhasil dipulihkan |
+| 1. Fondasi | Web, API, dan PostgreSQL berjalan di komputer lokal. CI memeriksa format, lint, tipe, tes, dan build | Monorepo, modul dan *dependency injection* NestJS, migrasi |
+| 2. Akun | Daftar, verifikasi, masuk, keluar, dan reset password berfungsi | Hash password, sesi, cookie, guard NestJS |
+| 3. Workspace | Data dua workspace terbukti terpisah | Transaksi, relasi, aturan keunikan, *multi-tenancy* |
+| 4. Proyek | Proyek bisa dikelola sesuai peran | Otorisasi, pagination, filter |
+| 5. Issue | Issue bisa dibuat, diubah, dicari, dan dibuka di panel detail | Indeks, state machine, nomor versi |
+| 6. Kanban | Kartu bisa dipindah dengan mouse dan keyboard, serta konflik terdeteksi | Pengurutan, *optimistic update*, penanganan konflik |
+| 7. Deploy | Aplikasi bisa dibuka lewat HTTPS dengan data fiktif | Docker, variabel lingkungan, cadangan database |
 
-**Kriteria rilis MVP.** Jalankan U-01 sampai U-35 dan catat hasilnya. Peragakan alur TOK-42 menggunakan GitHub App dan repositori uji nyata dengan data fiktif. Tunjukkan tautan dari issue ke PR, perubahan kartu, hasil checks, dan verifikasi QA. Buktikan bahwa pemutusan akses melindungi metadata privat dan Kanban manual tetap bisa dipakai. Sertakan panduan instalasi, konfigurasi webhook, migrasi, pengujian, dan pemulihan koneksi. Jika waktu tidak cukup, sesuaikan jadwal sebelum mengurangi cakupan pengujian akses.
+**Kriteria rilis MVP.** Berlaku setelah rilis 4. Jalankan U-01 sampai U-35 dan catat hasilnya. Peragakan alur TOK-42 menggunakan GitHub App dan repositori uji nyata dengan data fiktif. Tunjukkan tautan dari issue ke PR, perubahan kartu, hasil checks, dan verifikasi QA. Buktikan bahwa pemutusan akses melindungi metadata privat dan Kanban manual tetap bisa dipakai. Sertakan panduan instalasi, konfigurasi webhook, migrasi, pengujian, dan pemulihan koneksi. Jika pengerjaan terlalu besar, pecah tahapnya tanpa mengurangi pengujian akses.
 
 ### Fase 2 — Integrasi dan kerja tim
 
@@ -424,15 +493,24 @@ Rencana awal 30 hari ini merupakan perkiraan pengerjaan Orbit. Nomornya terpisah
 | Penanggung jawab | Satu orang per issue untuk MVP | Menentukan relasi database dan komponen pemilih anggota |
 | Kolom Kanban | Lima kolom tetap pada MVP | Memengaruhi pengurutan dan aturan progres |
 | Tenggat | Tanggal tanpa jam mengikuti akhir hari di zona waktu workspace | Menentukan kapan issue dianggap terlambat |
-| Undangan | Tentukan masa berlaku dan penyedia email sebelum implementasi | Memengaruhi alur penerimaan dan pengiriman ulang |
+| Undangan | Tentukan masa berlaku sebelum rilis 2 | Memengaruhi alur penerimaan dan pengiriman ulang |
+| Penyedia email | Tentukan sebelum tahap Akun pada rilis 1. Selama pengembangan, gunakan penampung email lokal | Diperlukan untuk verifikasi, reset password, dan undangan |
+| Pengiriman email | Kirim langsung dari API dengan batas waktu dan tombol kirim ulang sampai pg-boss dipasang pada rilis 3 | Menjaga rilis 1 tetap sederhana, tetapi email yang gagal belum dicoba ulang otomatis |
+| Masa berlaku sesi | 30 hari sejak aktivitas terakhir | Memengaruhi kenyamanan dan risiko sesi yang dicuri |
+| Menunggu QA | Hitung dari PR yang digabung dan hasil QA untuk versi itu. Jangan simpan sebagai status issue | Mencegah status dan data GitHub saling bertentangan |
+| Tempat deployment | Tentukan sebelum tahap Deploy pada rilis 1. Web dan API memakai domain utama yang sama | Memengaruhi cookie sesi, biaya, dan cadangan database |
+| Versi TypeScript | Uji kecocokan versi terbaru dengan NestJS pada tahap Fondasi sebelum menguncinya | Memengaruhi decorator, build, dan alat pengujian |
 | Operasional | Tentukan target beban, waktu respons, dan pemulihan sebelum peluncuran publik | Menentukan uji beban, pemantauan, dan cadangan |
 
-**Langkah pertama saat mulai membangun.** Siapkan satu repositori uji, dua workspace fiktif, dan issue TOK-42. Buktikan lebih dulu bahwa push yang sah hanya menautkan commit ke proyek tujuan. Gunakan hasilnya untuk memeriksa desain izin, data, dan alur panel Development.
+**Langkah pertama saat mulai membangun.** Kerjakan tahap Fondasi pada rilis 1. Hasilnya adalah web, API, dan database yang berjalan di komputer lokal serta CI yang lulus.
+
+**Percobaan sebelum rilis 3.** Siapkan satu repositori uji, dua workspace fiktif, dan issue TOK-42. Buktikan bahwa push yang sah hanya menautkan commit ke proyek tujuan. Gunakan hasilnya untuk memeriksa desain izin, data, dan alur panel Development.
 
 ## Riwayat perubahan
 
 | Versi | Perubahan |
 | --- | --- |
+| 0.5 | Ganti Prisma dengan Drizzle. Tetapkan pg-boss, sesi database, monorepo, dan pola modul. Ganti jadwal 30 hari dengan empat rilis. Batasi tombol tambah issue dan perjelas perilaku panel detail |
 | 0.4 | GitHub menjadi fitur unggulan MVP. Tambahkan GH-01 sampai GH-07, skenario U-22 sampai U-35, alur QA, dan revisi jadwal |
 | 0.3 | Fokus pada tim pengembangan software, alur issue dan sprint, UI desktop, integrasi GitHub, analitik, langganan dan AI Sprint Summary |
 | 0.2 | Menambahkan standar kualitas kode, contoh review FR-06, dan checklist penyelesaian fitur |
