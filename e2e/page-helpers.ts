@@ -30,3 +30,11 @@ export async function signInAsDemo(page: Page, email: string): Promise<void> {
   await expectHeading(page, 'Workspace Anda');
   demoSessions.set(email, await page.context().cookies());
 }
+
+/** Membuka proyek lewat sidebar, karena namanya juga muncul di isi halaman. */
+export async function openDemoProject(page: Page, name: string): Promise<void> {
+  await page
+    .getByRole('navigation', { name: 'Menu workspace' })
+    .getByRole('link', { name })
+    .click();
+}

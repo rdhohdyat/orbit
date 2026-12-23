@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { createProjectWithIssues } from './issue-fixtures.js';
-import { signInAsDemo } from './page-helpers.js';
+import { openDemoProject, signInAsDemo } from './page-helpers.js';
 
 test('sprint berjalan dari rencana sampai laporan', async ({ page }) => {
   await signInAsDemo(page, 'dimas@orbit.test');
@@ -49,7 +49,10 @@ test('sprint berjalan dari rencana sampai laporan', async ({ page }) => {
 
   await test.step('papan sprint hanya berisi issue sprint', async () => {
     await page.getByRole('link', { name: 'Board', exact: true }).click();
-    await page.getByRole('link', { name: 'Sprint aktif' }).click();
+    const sprintLink = page.getByRole('link', { name: 'Sprint aktif' });
+    await sprintLink.click();
+    // Papan semua issue juga berisi dua kartu, jadi tunggu perpindahannya dulu.
+    await expect(sprintLink).toHaveAttribute('aria-current', 'true');
     await expect(page.getByRole('article')).toHaveCount(2);
 
     await page.getByRole('button', { name: 'Tambah issue ke Todo' }).click();
@@ -91,7 +94,7 @@ test('sprint berjalan dari rencana sampai laporan', async ({ page }) => {
 test('Member melihat sprint tanpa tombol pengelola', async ({ page }) => {
   await signInAsDemo(page, 'budi@orbit.test');
   await page.getByRole('link', { name: 'Studio Pagi' }).click();
-  await page.getByRole('link', { name: 'Toko Online' }).first().click();
+  await openDemoProject(page, 'Toko Online');
   await expect(page.getByRole('region', { name: 'Sprint aktif' })).toContainText('Checkout stabil');
 
   await page.getByRole('link', { name: 'Sprint aktif' }).click();

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { createProjectWithIssues } from './issue-fixtures.js';
-import { expectHeading, signInAsDemo } from './page-helpers.js';
+import { expectHeading, openDemoProject, signInAsDemo } from './page-helpers.js';
 
 function column(page: Page, name: string): Locator {
   return page.getByRole('region', { name });
@@ -166,7 +166,7 @@ test('U-19: Esc menutup panel tanpa mengubah filter dan fokus', async ({ page })
 test('U-20: ganti workspace menutup panel dan mengosongkan pencarian', async ({ page }) => {
   await signInAsDemo(page, 'budi@orbit.test');
   await page.getByRole('link', { name: 'Studio Pagi' }).click();
-  await page.getByRole('link', { name: 'Toko Online' }).first().click();
+  await openDemoProject(page, 'Toko Online');
 
   await expect(column(page, 'Review')).toContainText('Integrasi API ongkos kirim');
   await page.keyboard.press('Control+k');
@@ -180,7 +180,7 @@ test('U-20: ganti workspace menutup panel dan mengosongkan pencarian', async ({ 
 
   await page.getByRole('button', { name: /Ganti workspace/ }).click();
   await page.getByRole('menuitem', { name: 'Kopi Senja' }).click();
-  await expectHeading(page, 'Proyek');
+  await expectHeading(page, 'Dashboard');
   await expect(panel).toBeHidden();
   expect(new URL(page.url()).search).toBe('');
 
