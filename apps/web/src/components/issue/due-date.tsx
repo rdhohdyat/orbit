@@ -1,11 +1,11 @@
 import type { IssueSummary } from '@orbit/contracts';
 import { CalendarDays } from 'lucide-react';
-import { useCurrentProject } from '@/lib/current-project';
+import { useCurrentWorkspace } from '@/lib/current-workspace';
 import { formatDate, isPastDate } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 
-export function DueDate({ issue }: { issue: IssueSummary }) {
-  const { workspace } = useCurrentProject();
+export function DueDate({ issue }: { issue: Pick<IssueSummary, 'dueDate' | 'status'> }) {
+  const workspace = useCurrentWorkspace();
   if (!issue.dueDate) {
     return null;
   }

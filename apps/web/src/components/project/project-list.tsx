@@ -18,7 +18,7 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { WorkspacePage } from '@/components/workspace/workspace-page';
 import { useCurrentWorkspace } from '@/lib/current-workspace';
-import { PROJECT_STATUS_LABELS } from '@/lib/labels';
+import { PROJECT_STATUS_LABELS, getNoProjectsMessage } from '@/lib/labels';
 import { DEFAULT_PROJECTS_QUERY, useProjects } from '@/lib/projects';
 
 export function ProjectList() {
@@ -52,22 +52,15 @@ export function ProjectList() {
             </>
           ) : (
             <p className="rounded-xl border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
-              {getEmptyMessage(isFiltered, canCreate)}
+              {isFiltered
+                ? 'Tidak ada proyek yang cocok. Ubah pencarian atau statusnya.'
+                : getNoProjectsMessage(canCreate)}
             </p>
           )
         }
       </QueryState>
     </WorkspacePage>
   );
-}
-
-function getEmptyMessage(isFiltered: boolean, canCreate: boolean): string {
-  if (isFiltered) {
-    return 'Tidak ada proyek yang cocok. Ubah pencarian atau statusnya.';
-  }
-  return canCreate
-    ? 'Belum ada proyek. Klik Buat proyek untuk memulai.'
-    : 'Anda belum ditambahkan ke proyek mana pun. Hubungi Owner atau Admin workspace.';
 }
 
 /** Pencarian disimpan di URL agar tetap ada saat halaman dimuat ulang atau dibagikan. */

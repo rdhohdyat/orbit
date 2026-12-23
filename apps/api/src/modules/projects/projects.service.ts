@@ -43,11 +43,7 @@ export class ProjectsService {
 
   async list(userId: string, workspaceId: string, query: ListProjectsQuery): Promise<ProjectPage> {
     const access = await this.accessService.requireWorkspace(userId, workspaceId);
-    return this.projectsRepository.list(
-      workspaceId,
-      query,
-      canSeeAllProjects(access.role) ? undefined : userId,
-    );
+    return this.projectsRepository.list(access, query);
   }
 
   async get(userId: string, workspaceId: string, projectId: string): Promise<Project> {

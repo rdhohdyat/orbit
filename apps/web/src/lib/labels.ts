@@ -9,6 +9,13 @@ import type {
   WorkspaceRole,
 } from '@orbit/contracts';
 
+/** Kalimat yang sama untuk dashboard dan daftar proyek yang masih kosong. */
+export function getNoProjectsMessage(canCreate: boolean): string {
+  return canCreate
+    ? 'Belum ada proyek. Klik Buat proyek untuk memulai.'
+    : 'Anda belum ditambahkan ke proyek mana pun. Hubungi Owner atau Admin workspace.';
+}
+
 export const ROLE_LABELS: Record<WorkspaceRole, string> = {
   owner: 'Owner',
   admin: 'Admin',

@@ -3,7 +3,7 @@
 import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { QueryState } from '@/components/query-state';
-import { SprintProgress } from '@/components/sprint/sprint-progress';
+import { IssueProgress } from '@/components/issue/issue-progress';
 import { SprintStatusBadge } from '@/components/sprint/sprint-status-badge';
 import { useProjectHref } from '@/lib/current-project';
 import { formatDateRange } from '@/lib/dates';
@@ -34,7 +34,7 @@ export function ReportList() {
                       {formatDateRange(sprint.startDate, sprint.endDate)}
                     </span>
                   </span>
-                  <SprintProgress sprint={sprint} />
+                  <IssueProgress issueCount={sprint.issueCount} doneCount={sprint.doneCount} />
                   <ChevronRight aria-hidden className="size-4 text-muted-foreground" />
                 </Link>
               </li>

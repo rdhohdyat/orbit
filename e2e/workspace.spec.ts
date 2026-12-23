@@ -9,7 +9,7 @@ test('Owner membuat workspace dan proyek, lalu mengarsipkannya', async ({ page }
   await test.step('buat workspace', async () => {
     await page.getByLabel('Nama workspace').fill(workspaceName);
     await page.getByRole('button', { name: 'Buat workspace' }).click();
-    await expectHeading(page, 'Proyek');
+    await expectHeading(page, 'Dashboard');
     await expect(page.getByText('Belum ada proyek.')).toBeVisible();
   });
 

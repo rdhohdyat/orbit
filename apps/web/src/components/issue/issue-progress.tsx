@@ -1,7 +1,10 @@
-import type { Sprint } from '@orbit/contracts';
+interface IssueProgressProps {
+  issueCount: number;
+  doneCount: number;
+}
 
-export function SprintProgress({ sprint }: { sprint: Sprint }) {
-  const { doneCount, issueCount } = sprint;
+/** Bilah kemajuan untuk sprint dan proyek. */
+export function IssueProgress({ issueCount, doneCount }: IssueProgressProps) {
   if (issueCount === 0) {
     return <span className="text-sm text-muted-foreground">Belum ada issue</span>;
   }

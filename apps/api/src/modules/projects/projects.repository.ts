@@ -8,7 +8,7 @@ import type {
   ProjectPage,
   UpdateProjectInput,
 } from '@orbit/contracts';
-import { and, asc, count, eq, ilike, inArray, ne, or, sql } from 'drizzle-orm';
+import { and, asc, count, eq, ilike, ne, or, sql } from 'drizzle-orm';
 import { containsPattern } from '../../common/like-pattern.js';
 import { DATABASE } from '../../database/database.module.js';
 import type { Database, DatabaseExecutor } from '../../database/database.module.js';
@@ -20,6 +20,8 @@ import {
   workspaceMembers,
 } from '../../database/schema/index.js';
 import { projectArchivedError } from '../access/access.service.js';
+import type { WorkspaceAccess } from '../access/access.service.js';
+import { isVisibleProject } from '../access/visible-projects.js';
 
 const projectColumns = {
   id: projects.id,
@@ -45,18 +47,12 @@ export class ProjectsRepository {
     return project;
   }
 
-  /** `onlyForMember` membatasi daftar ke proyek yang diikuti pengguna itu. */
-  async list(
-    workspaceId: string,
-    query: ListProjectsQuery,
-    onlyForMember?: string,
-  ): Promise<ProjectPage> {
+  async list(access: WorkspaceAccess, query: ListProjectsQuery): Promise<ProjectPage> {
     const pattern = containsPattern(query.search);
     const where = and(
-      eq(projects.workspaceId, workspaceId),
+      isVisibleProject(this.db, access),
       query.status ? eq(projects.status, query.status) : ne(projects.status, 'archived'),
       query.search ? or(ilike(projects.name, pattern), ilike(projects.key, pattern)) : undefined,
-      onlyForMember ? inArray(projects.id, this.projectIdsOf(onlyForMember)) : undefined,
     );
 
     const [items, [result]] = await Promise.all([
@@ -71,13 +67,6 @@ export class ProjectsRepository {
       this.db.select({ total: count() }).from(projects).where(where),
     ]);
     return { items, total: result?.total ?? 0 };
-  }
-
-  private projectIdsOf(userId: string) {
-    return this.db
-      .select({ id: projectMembers.projectId })
-      .from(projectMembers)
-      .where(eq(projectMembers.userId, userId));
   }
 
   async find(workspaceId: string, projectId: string): Promise<Project | undefined> {

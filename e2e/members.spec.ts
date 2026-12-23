@@ -13,7 +13,7 @@ test('orang baru diundang, bergabung, lalu menjadi Owner', async ({ page, browse
     await signInAsDemo(page, 'rani@orbit.test');
     await page.getByLabel('Nama workspace').fill(workspaceName);
     await page.getByRole('button', { name: 'Buat workspace' }).click();
-    await expectHeading(page, 'Proyek');
+    await expectHeading(page, 'Dashboard');
     await page.getByRole('link', { name: 'Anggota' }).click();
     await expectHeading(page, 'Anggota');
 
@@ -53,7 +53,7 @@ test('orang baru diundang, bergabung, lalu menjadi Owner', async ({ page, browse
 
     await expectHeading(guestPage, `Bergabung ke ${workspaceName}`);
     await guestPage.getByRole('button', { name: 'Terima undangan' }).click();
-    await expectHeading(guestPage, 'Proyek');
+    await expectHeading(guestPage, 'Dashboard');
   });
 
   await test.step('Owner memindahkan kepemilikan', async () => {

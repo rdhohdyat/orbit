@@ -1,7 +1,7 @@
 'use client';
 
 import { listIssuesQuerySchema } from '@orbit/contracts';
-import type { ListIssuesQuery } from '@orbit/contracts';
+import type { IssueSearchResult, ListIssuesQuery } from '@orbit/contracts';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { toSearchParams } from './issues';
 
@@ -30,6 +30,15 @@ export function useIssueFilters() {
     filters: parsed.success ? parsed.data : listIssuesQuerySchema.parse({}),
     setFilters,
   };
+}
+
+/** Membuka issue di proyeknya, dari halaman mana pun di workspace. */
+export function issueHref(
+  workspaceId: string,
+  { projectId, status, code }: Pick<IssueSearchResult, 'projectId' | 'status' | 'code'>,
+): string {
+  const page = status === 'backlog' ? 'backlog' : 'board';
+  return `/w/${workspaceId}/p/${projectId}/${page}?issue=${code}`;
 }
 
 /** Membuat tautan ke halaman yang sama dengan satu parameter diganti atau dihapus. */

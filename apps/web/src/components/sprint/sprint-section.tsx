@@ -8,7 +8,7 @@ import { StatusBadge } from '@/components/issue/issue-badges';
 import { AddIssuesDialog } from '@/components/sprint/add-issues-dialog';
 import { CloseSprint } from '@/components/sprint/close-sprint';
 import { SprintDialog } from '@/components/sprint/sprint-dialog';
-import { SprintProgress } from '@/components/sprint/sprint-progress';
+import { IssueProgress } from '@/components/issue/issue-progress';
 import { SprintStatusBadge } from '@/components/sprint/sprint-status-badge';
 import { StartSprint } from '@/components/sprint/start-sprint';
 import { Button } from '@/components/ui/button';
@@ -43,7 +43,7 @@ export function SprintSection({ sprint, issues, candidates, canEdit }: SprintSec
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted-foreground">
             {formatDateRange(sprint.startDate, sprint.endDate)}
             {sprint.status === 'active' ? (
-              <SprintProgress sprint={sprint} />
+              <IssueProgress issueCount={sprint.issueCount} doneCount={sprint.doneCount} />
             ) : (
               <span>{sprint.issueCount} issue</span>
             )}

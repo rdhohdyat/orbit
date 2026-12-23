@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { useCurrentWorkspace } from '@/lib/current-workspace';
+import { issueHref } from '@/lib/issue-url';
 import { useIssueSearch } from '@/lib/issues';
 import { ISSUE_STATUS_LABELS } from '@/lib/labels';
 
@@ -76,7 +77,7 @@ function SearchForm({ onClose }: { onClose: () => void }) {
                 {items.map((issue) => (
                   <li key={issue.id}>
                     <Link
-                      href={`/w/${workspace.id}/p/${issue.projectId}/${issue.status === 'backlog' ? 'backlog' : 'board'}?issue=${issue.code}`}
+                      href={issueHref(workspace.id, issue)}
                       onClick={onClose}
                       className="flex items-center gap-3 rounded-lg p-2 text-sm outline-none hover:bg-muted focus-visible:bg-accent"
                     >

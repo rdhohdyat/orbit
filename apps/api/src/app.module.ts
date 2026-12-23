@@ -4,6 +4,7 @@ import { OriginGuard } from './common/origin.guard.js';
 import { ConfigModule } from './config/config.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { DashboardModule } from './modules/dashboard/dashboard.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { InvitationsModule } from './modules/invitations/invitations.module.js';
 import { IssuesModule } from './modules/issues/issues.module.js';
@@ -29,6 +30,7 @@ import { WorkspacesModule } from './modules/workspaces/workspaces.module.js';
     ProjectsModule,
     IssuesModule,
     SprintsModule,
+    DashboardModule,
   ],
   providers: [
     // Berlaku untuk semua rute dan dijalankan sesuai urutan ini.
