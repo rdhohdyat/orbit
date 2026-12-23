@@ -1,11 +1,10 @@
-import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import type { App } from 'supertest/types.js';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createTestApp } from './create-test-app.js';
+import type { TestApp } from './create-test-app.js';
 
 describe('GET /api/health', () => {
-  let app: INestApplication<App>;
+  let app: TestApp;
 
   afterEach(async () => {
     await app.close();

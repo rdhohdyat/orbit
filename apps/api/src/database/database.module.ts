@@ -13,6 +13,12 @@ const POOL = Symbol('POOL');
 
 export type Database = NodePgDatabase<typeof schema>;
 
+/**
+ * Database biasa atau transaksi yang sedang berjalan. Repository menerimanya
+ * agar beberapa perubahan bisa berhasil atau dibatalkan bersama.
+ */
+export type DatabaseExecutor = Pick<Database, 'select' | 'insert' | 'update' | 'delete'>;
+
 function createPool(env: Env): pg.Pool {
   const pool = new pg.Pool({
     connectionString: env.DATABASE_URL,
