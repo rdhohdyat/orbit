@@ -3,10 +3,17 @@ import { Inject, Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import { GITHUB_CONFIG } from './github-config.js';
 import type { GithubConfig } from './github-config.js';
-import { getAllPages, readBody, requestApi } from './github-http.js';
+import { PAGE_SIZE, getAllPages, readBody, requestApi } from './github-http.js';
 
 const installationSchema = z.object({ suspended_at: z.string().nullish() });
 const installationTokenSchema = z.object({ token: z.string() });
+
+const repositorySchema = z.object({
+  id: z.number(),
+  full_name: z.string(),
+  default_branch: z.string(),
+});
+export type InstalledRepository = z.infer<typeof repositorySchema>;
 
 const pullRequestSchema = z.object({
   number: z.number(),
@@ -15,13 +22,20 @@ const pullRequestSchema = z.object({
   state: z.enum(['open', 'closed']),
   draft: z.boolean().default(false),
   merged_at: z.coerce.date().nullable(),
-  merge_commit_sha: z.string().nullable(),
+  // Tidak selalu disertakan GitHub.
+  merge_commit_sha: z.string().nullish(),
   updated_at: z.coerce.date(),
   head: z.object({ ref: z.string(), sha: z.string() }),
   base: z.object({ repo: z.object({ id: z.number() }) }),
   requested_reviewers: z.array(z.object({ login: z.string() })).default([]),
 });
 export type GithubPullRequest = z.infer<typeof pullRequestSchema>;
+
+interface RepositoryTarget {
+  installationId: number;
+  repositoryId: number;
+  fullName: string;
+}
 
 /**
  * Berbicara dengan GitHub atas nama aplikasi Orbit, tanpa pengguna. Dipakai
@@ -33,7 +47,7 @@ export class GithubAppClient {
 
   /** Mengembalikan undefined jika PR tidak ada di repositori itu. */
   async findPullRequest(
-    repository: { installationId: number; repositoryId: number; fullName: string },
+    repository: RepositoryTarget,
     number: number,
   ): Promise<GithubPullRequest | undefined> {
     const token = await this.createInstallationToken(repository.installationId, [
@@ -50,8 +64,42 @@ export class GithubAppClient {
     return pullRequest.base.repo.id === repository.repositoryId ? pullRequest : undefined;
   }
 
+  /** Semua PR yang terbuka, ditambah PR yang berubah sejak `since`. */
+  async listPullRequests(
+    repository: RepositoryTarget,
+    since: Date | null,
+  ): Promise<GithubPullRequest[]> {
+    const token = await this.createInstallationToken(repository.installationId, [
+      repository.repositoryId,
+    ]);
+    const open = await this.listByUpdate(repository.fullName, token, 'open', new Date(0));
+    const changed = since ? await this.listByUpdate(repository.fullName, token, 'all', since) : [];
+    // PR yang ada di kedua daftar cukup diproses sekali.
+    return [...new Map([...open, ...changed].map((item) => [item.number, item])).values()];
+  }
+
+  /** Dibaca dari yang terbaru, lalu berhenti begitu mencapai yang lebih lama. */
+  private async listByUpdate(
+    fullName: string,
+    token: string,
+    state: 'open' | 'all',
+    since: Date,
+  ): Promise<GithubPullRequest[]> {
+    const recent: GithubPullRequest[] = [];
+    for (let number = 1; ; number += 1) {
+      const query = `state=${state}&sort=updated&direction=desc&per_page=${PAGE_SIZE}&page=${number}`;
+      const response = await requestApi(`/repos/${fullName}/pulls?${query}`, token);
+      const page = await readBody(response, z.array(pullRequestSchema));
+      const items = page.filter((item) => item.updated_at >= since);
+      recent.push(...items);
+      if (items.length < PAGE_SIZE) {
+        return recent;
+      }
+    }
+  }
+
   /** Repositori yang masih bisa dibaca Orbit. Kosong jika instalasinya dicabut. */
-  async listRepositoryIds(installationId: number): Promise<number[]> {
+  async listInstalledRepositories(installationId: number): Promise<InstalledRepository[]> {
     const response = await requestApi(`/app/installations/${installationId}`, this.createJwt(), {
       allowed: [404],
     });
@@ -63,9 +111,9 @@ export class GithubAppClient {
       await this.createInstallationToken(installationId),
       z.object({
         total_count: z.number(),
-        repositories: z.array(z.object({ id: z.number() })),
+        repositories: z.array(repositorySchema),
       }),
-      (page) => page.repositories.map((repository) => repository.id),
+      (page) => page.repositories,
     );
   }
 

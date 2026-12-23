@@ -1,14 +1,74 @@
-import { Injectable } from '@nestjs/common';
-import { and, eq, inArray, isNull, lte, ne, sql } from 'drizzle-orm';
-import type { DatabaseExecutor } from '../../database/database.module.js';
+import { Inject, Injectable } from '@nestjs/common';
+import { and, desc, eq, inArray, isNull, lte, ne, sql } from 'drizzle-orm';
+import type { GithubActivity, PullRequestActivity } from '@orbit/contracts';
+import { DATABASE } from '../../database/database.module.js';
+import type { Database, DatabaseExecutor } from '../../database/database.module.js';
 import { githubPullRequests, issueDevelopmentLinks, issues } from '../../database/schema/index.js';
 
 export type NewDevelopmentLink = typeof issueDevelopmentLinks.$inferInsert;
 type NewPullRequest = typeof githubPullRequests.$inferInsert;
 
-/** Selalu dipakai di dalam transaksi yang sudah mengunci koneksinya. */
 @Injectable()
 export class DevelopmentLinksRepository {
+  constructor(@Inject(DATABASE) private readonly db: Database) {}
+
+  /** Dari yang terbaru. */
+  listActivity(
+    { issueId, connectionId }: { issueId: string; connectionId: string },
+    type: 'branch' | 'commit',
+    limit: number,
+  ): Promise<GithubActivity[]> {
+    return this.db
+      .select({
+        key: issueDevelopmentLinks.externalKey,
+        title: issueDevelopmentLinks.title,
+        url: issueDevelopmentLinks.url,
+      })
+      .from(issueDevelopmentLinks)
+      .where(
+        and(
+          eq(issueDevelopmentLinks.issueId, issueId),
+          eq(issueDevelopmentLinks.connectionId, connectionId),
+          eq(issueDevelopmentLinks.type, type),
+        ),
+      )
+      .orderBy(desc(issueDevelopmentLinks.occurredAt), issueDevelopmentLinks.externalKey)
+      .limit(limit);
+  }
+
+  listPullRequests({
+    issueId,
+    connectionId,
+  }: {
+    issueId: string;
+    connectionId: string;
+  }): Promise<PullRequestActivity[]> {
+    return this.db
+      .select({
+        key: issueDevelopmentLinks.externalKey,
+        title: githubPullRequests.title,
+        url: githubPullRequests.url,
+        state: githubPullRequests.state,
+        reviewers: githubPullRequests.reviewers,
+      })
+      .from(issueDevelopmentLinks)
+      .innerJoin(
+        githubPullRequests,
+        and(
+          eq(githubPullRequests.connectionId, issueDevelopmentLinks.connectionId),
+          eq(sql`${githubPullRequests.number}::text`, issueDevelopmentLinks.externalKey),
+        ),
+      )
+      .where(
+        and(
+          eq(issueDevelopmentLinks.issueId, issueId),
+          eq(issueDevelopmentLinks.connectionId, connectionId),
+          eq(issueDevelopmentLinks.type, 'pull_request'),
+        ),
+      )
+      .orderBy(desc(githubPullRequests.number));
+  }
+
   /** Pasangan nomor dan ID issue. Nomor yang tidak ada dilewati. */
   async findIssueIds(
     projectId: string,

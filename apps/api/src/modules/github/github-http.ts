@@ -2,7 +2,7 @@ import type { ZodType } from 'zod';
 
 const API_URL = 'https://api.github.com';
 const TIMEOUT_MS = 8000;
-const PAGE_SIZE = 100;
+export const PAGE_SIZE = 100;
 
 /** Token atau kode sudah tidak berlaku. */
 export class GithubUnauthorizedError extends Error {}

@@ -65,6 +65,16 @@ export class RepositoryConnectionsRepository {
     return row && { ...row.connection, projectKey: row.projectKey };
   }
 
+  async update(
+    id: string,
+    data: Partial<
+      Pick<RepositoryConnectionRow, 'fullName' | 'defaultBranch' | 'lastSyncedAt' | 'lastError'>
+    >,
+    executor: DatabaseExecutor,
+  ): Promise<void> {
+    await executor.update(repositoryConnections).set(data).where(eq(repositoryConnections.id, id));
+  }
+
   async revokeExcept(
     installationId: number,
     repositoryIds: number[],
@@ -81,17 +91,17 @@ export class RepositoryConnectionsRepository {
       );
   }
 
-  /** Mengembalikan false jika repositori sudah terhubung ke proyek lain. */
+  /** Mengembalikan undefined jika repositori sudah terhubung ke proyek lain. */
   async create(
     data: typeof repositoryConnections.$inferInsert,
     executor: DatabaseExecutor,
-  ): Promise<boolean> {
-    const created = await executor
+  ): Promise<RepositoryConnectionRow | undefined> {
+    const [created] = await executor
       .insert(repositoryConnections)
       .values(data)
       .onConflictDoNothing()
-      .returning({ id: repositoryConnections.id });
-    return created.length > 0;
+      .returning();
+    return created;
   }
 
   async disconnect(projectId: string): Promise<void> {

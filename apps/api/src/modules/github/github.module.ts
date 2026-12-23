@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ENV } from '../../config/config.module.js';
 import { AccessModule } from '../access/access.module.js';
+import { IssuesModule } from '../issues/issues.module.js';
 import { ProjectsModule } from '../projects/projects.module.js';
 import { DevelopmentLinksRepository } from './development-links.repository.js';
 import { DevelopmentLinksService } from './development-links.service.js';
@@ -12,9 +13,12 @@ import { GITHUB_CONFIG, createGithubConfig } from './github-config.js';
 import { GithubIdentitiesRepository } from './github-identities.repository.js';
 import { GithubTokensService } from './github-tokens.service.js';
 import { GithubClient } from './github.client.js';
+import { IssueDevelopmentController } from './issue-development.controller.js';
+import { IssueDevelopmentService } from './issue-development.service.js';
 import { RepositoryConnectionsController } from './repository-connections.controller.js';
 import { RepositoryConnectionsRepository } from './repository-connections.repository.js';
 import { RepositoryConnectionsService } from './repository-connections.service.js';
+import { RepositorySyncService } from './repository-sync.service.js';
 import { WebhookEventsRepository } from './webhook-events.repository.js';
 import { WebhookProcessor } from './webhook-processor.js';
 import { WebhookQueue } from './webhook-queue.js';
@@ -22,8 +26,13 @@ import { WebhooksController } from './webhooks.controller.js';
 import { WebhooksService } from './webhooks.service.js';
 
 @Module({
-  imports: [AccessModule, ProjectsModule],
-  controllers: [GithubAccountsController, RepositoryConnectionsController, WebhooksController],
+  imports: [AccessModule, ProjectsModule, IssuesModule],
+  controllers: [
+    GithubAccountsController,
+    RepositoryConnectionsController,
+    IssueDevelopmentController,
+    WebhooksController,
+  ],
   providers: [
     { provide: GITHUB_CONFIG, inject: [ENV], useFactory: createGithubConfig },
     GithubClient,
@@ -34,6 +43,8 @@ import { WebhooksService } from './webhooks.service.js';
     GithubAccessService,
     RepositoryConnectionsRepository,
     RepositoryConnectionsService,
+    RepositorySyncService,
+    IssueDevelopmentService,
     WebhooksService,
     WebhookEventsRepository,
     WebhookQueue,

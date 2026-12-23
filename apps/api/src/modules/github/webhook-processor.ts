@@ -92,9 +92,13 @@ export class WebhookProcessor implements OnApplicationBootstrap {
     if (installationId === null) {
       return;
     }
-    const repositoryIds = await this.appClient.listRepositoryIds(installationId);
+    const repositories = await this.appClient.listInstalledRepositories(installationId);
     await this.db.transaction(async (tx) => {
-      await this.connectionsRepository.revokeExcept(installationId, repositoryIds, tx);
+      await this.connectionsRepository.revokeExcept(
+        installationId,
+        repositories.map((repository) => repository.id),
+        tx,
+      );
       await this.eventsRepository.finish(event.id, { status: 'processed' }, tx);
     });
   }
@@ -132,7 +136,11 @@ export class WebhookProcessor implements OnApplicationBootstrap {
         { attempts, status: isLast ? 'failed' : 'received' },
         tx,
       );
-      if (!isLast) {
+      if (isLast) {
+        if (event.connectionId) {
+          await this.connectionsRepository.update(event.connectionId, { lastError: reason }, tx);
+        }
+      } else {
         await this.queue.send(event.id, tx, getDelaySeconds(attempts, error));
       }
     });

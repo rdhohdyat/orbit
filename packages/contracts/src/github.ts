@@ -50,6 +50,9 @@ export const repositoryConnectionSchema = z.discriminatedUnion('access', [
     fullName: z.string(),
     url: z.url(),
     defaultBranch: z.string(),
+    lastSyncedAt: z.iso.datetime().nullable(),
+    /** true jika sebagian aktivitas terakhir belum berhasil diambil. */
+    hasSyncFailed: z.boolean(),
     /** Hanya diisi untuk pengguna yang boleh mengelola koneksi. */
     needsReview: z.array(githubReviewItemSchema),
   }),
@@ -67,3 +70,33 @@ export const projectGithubSchema = z.object({
   isRevoked: z.boolean(),
 });
 export type ProjectGithub = z.infer<typeof projectGithubSchema>;
+
+export const pullRequestStateSchema = z.enum(['draft', 'open', 'closed', 'merged']);
+export type PullRequestState = z.infer<typeof pullRequestStateSchema>;
+
+const activitySchema = z.object({
+  /** Nama branch, SHA commit, atau nomor PR. */
+  key: z.string(),
+  title: z.string(),
+  url: z.url(),
+});
+export type GithubActivity = z.infer<typeof activitySchema>;
+
+const pullRequestActivitySchema = activitySchema.extend({
+  state: pullRequestStateSchema,
+  reviewers: z.array(z.string()),
+});
+export type PullRequestActivity = z.infer<typeof pullRequestActivitySchema>;
+
+export const issueDevelopmentSchema = projectGithubSchema.extend({
+  /** null jika proyek belum terhubung atau pengguna tidak boleh membaca repositorinya. */
+  activity: z
+    .object({
+      branches: z.array(activitySchema),
+      /** Hanya beberapa commit terbaru. */
+      commits: z.array(activitySchema),
+      pullRequests: z.array(pullRequestActivitySchema),
+    })
+    .nullable(),
+});
+export type IssueDevelopment = z.infer<typeof issueDevelopmentSchema>;

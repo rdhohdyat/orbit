@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import type { GithubReviewItem } from '@orbit/contracts';
 import { and, desc, eq, sql } from 'drizzle-orm';
@@ -57,6 +58,37 @@ export class WebhookEventsRepository {
     executor: DatabaseExecutor,
   ): Promise<void> {
     await executor.update(webhookEvents).set(failure).where(eq(webhookEvents.id, id));
+  }
+
+  /** Mengembalikan event yang gagal ke antrean dan memberikan ID-nya. */
+  async reopenFailed(connectionId: string, executor: DatabaseExecutor): Promise<string[]> {
+    const reopened = await executor
+      .update(webhookEvents)
+      .set({ status: 'received', attempts: 0 })
+      .where(and(eq(webhookEvents.connectionId, connectionId), eq(webhookEvents.status, 'failed')))
+      .returning({ id: webhookEvents.id });
+    return reopened.map((event) => event.id);
+  }
+
+  /** Mencatat aktivitas ambigu yang ditemukan sinkron ulang, bukan webhook. */
+  async createReviews(
+    connectionId: string,
+    items: GithubReviewItem[],
+    executor: DatabaseExecutor,
+  ): Promise<void> {
+    if (items.length === 0) {
+      return;
+    }
+    await executor.insert(webhookEvents).values(
+      items.map((item) => ({
+        deliveryId: `sync-${randomUUID()}`,
+        event: 'sync',
+        connectionId,
+        reviewItems: [item],
+        status: 'needs_review' as const,
+        processedAt: new Date(),
+      })),
+    );
   }
 
   async listReviewItems(connectionId: string): Promise<GithubReviewItem[]> {

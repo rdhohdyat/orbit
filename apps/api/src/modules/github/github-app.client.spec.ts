@@ -31,7 +31,6 @@ function pullRequest(repositoryId: number) {
     html_url: 'https://github.com/a/b/pull/1',
     state: 'open',
     merged_at: null,
-    merge_commit_sha: null,
     updated_at: '2026-12-01T10:00:00Z',
     head: { ref: 'main', sha: 'abc' },
     base: { repo: { id: repositoryId } },
@@ -74,24 +73,59 @@ describe('GithubAppClient', () => {
     expect(await client.findPullRequest(repository, 1)).toBeUndefined();
   });
 
+  it('sinkronisasi berhenti di PR yang lebih lama dari batasnya', async () => {
+    const all = Array.from({ length: 150 }, (_, index) => ({
+      ...pullRequest(42),
+      number: 150 - index,
+      state: index === 0 ? 'open' : 'closed',
+      updated_at: new Date(Date.UTC(2026, 0, 150 - index)).toISOString(),
+    }));
+    const requests: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>(async (input) => {
+        const url = new URL(String(input));
+        if (url.pathname.endsWith('/access_tokens')) {
+          return Response.json({ token: 'ghs_1' });
+        }
+        requests.push(`${url.searchParams.get('state')} ${url.searchParams.get('page')}`);
+        const start = (Number(url.searchParams.get('page')) - 1) * 100;
+        const matching = url.searchParams.get('state') === 'open' ? all.slice(0, 1) : all;
+        return Response.json(matching.slice(start, start + 100));
+      }),
+    );
+
+    const since = new Date(Date.UTC(2026, 0, 141));
+    const found = await client.listPullRequests(repository, since);
+    expect(found.map((item) => item.number)).toEqual([
+      150, 149, 148, 147, 146, 145, 144, 143, 142, 141,
+    ]);
+    expect(requests).toEqual(['open 1', 'all 1']);
+
+    await client.listPullRequests(repository, new Date(0));
+    expect(requests.slice(2)).toEqual(['open 1', 'all 1', 'all 2']);
+  });
+
   it('instalasi yang dihapus atau ditangguhkan tidak punya repositori', async () => {
     stubFetch(() => Response.json({}, { status: 404 }));
-    expect(await client.listRepositoryIds(7)).toEqual([]);
+    expect(await client.listInstalledRepositories(7)).toEqual([]);
     stubFetch(() => Response.json({ suspended_at: '2026-12-01T10:00:00Z' }));
-    expect(await client.listRepositoryIds(7)).toEqual([]);
+    expect(await client.listInstalledRepositories(7)).toEqual([]);
 
     stubFetch(() => Response.json({}, { status: 500 }));
-    await expect(client.listRepositoryIds(7)).rejects.toThrow(GithubUnavailableError);
+    await expect(client.listInstalledRepositories(7)).rejects.toThrow(GithubUnavailableError);
   });
 
   it('meneruskan lama menunggu yang diminta GitHub', async () => {
     stubFetch(() => Response.json({}, { status: 403, headers: { 'retry-after': '120' } }));
-    await expect(client.listRepositoryIds(7)).rejects.toMatchObject({ retryAfterSeconds: 120 });
+    await expect(client.listInstalledRepositories(7)).rejects.toMatchObject({
+      retryAfterSeconds: 120,
+    });
 
     const reset = String(Math.floor(Date.now() / 1000) + 600);
     const headers = { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': reset };
     stubFetch(() => Response.json({}, { status: 404, headers }));
-    const error = await client.listRepositoryIds(7).catch((reason: unknown) => reason);
+    const error = await client.listInstalledRepositories(7).catch((reason: unknown) => reason);
     expect(error).toBeInstanceOf(GithubUnavailableError);
     expect((error as GithubUnavailableError).retryAfterSeconds).toBeGreaterThan(590);
   });
