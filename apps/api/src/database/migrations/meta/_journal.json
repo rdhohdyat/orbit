@@ -43,6 +43,13 @@
       "when": 1798021385453,
       "tag": "0005_sprint",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798024007522,
+      "tag": "0006_github",
+      "breakpoints": true
     }
   ]
 }

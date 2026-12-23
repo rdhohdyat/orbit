@@ -1,4 +1,5 @@
 export * from './account-tokens.js';
+export * from './github.js';
 export * from './invitations.js';
 export * from './issues.js';
 export * from './projects.js';
