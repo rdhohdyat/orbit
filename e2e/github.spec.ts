@@ -37,6 +37,8 @@ async function mockGithub(
       url: `https://github.com/${REPOSITORY.fullName}`,
       defaultBranch: 'main',
       needsReview: [],
+      lastSyncedAt: null,
+      hasSyncFailed: false,
     };
     return route.fulfill({
       status: 201,
@@ -116,17 +118,87 @@ test('koneksi yang dicabut dan kode ambigu dijelaskan kepada Owner', async ({ pa
 
   const url = `https://github.com/${REPOSITORY.fullName}`;
   state.isRevoked = false;
-  state.connection = {
+  const connection = {
     access: 'granted',
     fullName: REPOSITORY.fullName,
     url,
     defaultBranch: 'main',
+    lastSyncedAt: '2026-12-20T03:00:00.000Z',
+    hasSyncFailed: true,
     needsReview: [{ type: 'pull_request', title: 'UJI-1 dan UJI-2', url: `${url}/pull/7` }],
   };
+  state.connection = connection;
   await page.reload();
   await expect(section).toContainText('Perlu diperiksa');
+  await expect(section).toContainText('Sinkronisasi terakhir gagal');
+  await page.route('**/github/sync', (route) => {
+    state.connection = { ...connection, needsReview: [], hasSyncFailed: false };
+    return route.fulfill({ json: { connection: state.connection, isRevoked: false } });
+  });
   await expect(section.getByRole('link', { name: 'UJI-1 dan UJI-2' })).toHaveAttribute(
     'href',
     `${url}/pull/7`,
   );
+
+  await section.getByRole('button', { name: 'Sinkronkan ulang' }).click();
+  await expect(section).not.toContainText('Perlu diperiksa');
+  await expect(section).not.toContainText('Sinkronisasi terakhir gagal');
+});
+
+test('tab Development menampilkan aktivitas tanpa membuang isian Detail', async ({ page }) => {
+  await signInAsDemo(page, 'rani@orbit.test');
+  const project = await createProjectWithIssues(page, [{ title: 'Tombol Bayar: klik ganda!' }]);
+  const url = `https://github.com/${REPOSITORY.fullName}`;
+  await page.goto(`${project}/board?issue=UJI-1`);
+  const panel = page.getByRole('complementary', { name: 'Detail UJI-1' });
+  const development = panel.getByRole('tab', { name: 'Development' });
+
+  // Server tes tidak punya kredensial GitHub, jadi ini balasan API yang asli.
+  await development.click();
+  await expect(panel).toContainText('belum terhubung ke repositori');
+
+  await page.route('**/issues/*/development', (route) =>
+    route.fulfill({
+      json: {
+        connection: {
+          access: 'granted',
+          fullName: REPOSITORY.fullName,
+          url,
+          defaultBranch: 'main',
+          needsReview: [],
+          lastSyncedAt: '2026-12-20T03:00:00.000Z',
+          hasSyncFailed: false,
+        },
+        isRevoked: false,
+        activity: {
+          branches: [],
+          commits: [{ key: 'b82c3df000', title: 'Cegah klik ganda', url: `${url}/commit/b8` }],
+          pullRequests: [
+            {
+              key: '128',
+              title: 'UJI-1 Tombol bayar',
+              url: `${url}/pull/128`,
+              state: 'merged',
+              reviewers: ['rani-dev'],
+            },
+          ],
+        },
+      },
+    }),
+  );
+  await panel.getByRole('tab', { name: 'Detail' }).click();
+  await panel.getByLabel('Judul').fill('Judul baru');
+  await development.click();
+
+  await expect(panel).toContainText('chore/UJI-1-tombol-bayar-klik-ganda');
+  await expect(panel).toContainText('b82c3df');
+  await expect(panel).toContainText('Digabung');
+  await expect(panel).toContainText('Diminta meninjau: rani-dev');
+  await expect(panel.getByRole('link', { name: '#128 UJI-1 Tombol bayar' })).toHaveAttribute(
+    'href',
+    `${url}/pull/128`,
+  );
+
+  await panel.getByRole('tab', { name: 'Detail' }).click();
+  await expect(panel.getByLabel('Judul')).toHaveValue('Judul baru');
 });
