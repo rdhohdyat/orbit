@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { canManageProjects, canSeeAllProjects } from '@orbit/contracts';
 import type {
   CreateProjectInput,
@@ -9,6 +9,8 @@ import type {
   UpdateProjectInput,
 } from '@orbit/contracts';
 import { AppError } from '../../common/app-error.js';
+import { DATABASE } from '../../database/database.module.js';
+import type { Database } from '../../database/database.module.js';
 import {
   AccessService,
   assertAllowed,
@@ -20,6 +22,7 @@ import { ProjectsRepository } from './projects.repository.js';
 @Injectable()
 export class ProjectsService {
   constructor(
+    @Inject(DATABASE) private readonly db: Database,
     private readonly accessService: AccessService,
     private readonly projectsRepository: ProjectsRepository,
   ) {}
@@ -83,7 +86,7 @@ export class ProjectsService {
     memberId: string,
   ): Promise<void> {
     await this.requireManageable(userId, workspaceId, projectId);
-    if (!(await this.accessService.isWorkspaceMember(memberId, workspaceId))) {
+    if (!(await this.accessService.findRole(memberId, workspaceId))) {
       throw new AppError(400, {
         code: 'NOT_WORKSPACE_MEMBER',
         message: 'Orang ini bukan anggota workspace.',
@@ -99,7 +102,16 @@ export class ProjectsService {
     memberId: string,
   ): Promise<void> {
     await this.requireManageable(userId, workspaceId, projectId);
-    await this.projectsRepository.removeMember(workspaceId, projectId, memberId);
+    const role = await this.accessService.findRole(memberId, workspaceId);
+
+    await this.db.transaction(async (tx) => {
+      await this.projectsRepository.lockActive(projectId, tx);
+      await this.projectsRepository.removeMember(workspaceId, projectId, memberId, tx);
+      // Owner dan Admin tetap punya akses, jadi issue mereka tidak dikosongkan.
+      if (!role || !canSeeAllProjects(role)) {
+        await this.projectsRepository.unassignIssues(projectId, memberId, tx);
+      }
+    });
   }
 
   private async requireManageable(

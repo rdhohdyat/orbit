@@ -6,7 +6,7 @@ import { FormField, FormSelect, FormTextarea } from '@/components/form-field';
 import { FormError, FormSuccess } from '@/components/form-message';
 import { Button } from '@/components/ui/button';
 import { NativeSelectOption } from '@/components/ui/native-select';
-import { useCurrentWorkspace } from '@/components/workspace/workspace-shell';
+import { useCurrentWorkspace } from '@/lib/current-workspace';
 import { PROJECT_STATUS_LABELS } from '@/lib/labels';
 import { useUpdateProject } from '@/lib/projects';
 import { useZodForm } from '@/lib/use-zod-form';

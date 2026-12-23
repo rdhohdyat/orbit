@@ -5,6 +5,7 @@ import { ConfigModule } from './config/config.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { IssuesModule } from './modules/issues/issues.module.js';
 import { ProjectsModule } from './modules/projects/projects.module.js';
 import { SessionGuard } from './modules/sessions/session.guard.js';
 import { SessionsModule } from './modules/sessions/sessions.module.js';
@@ -21,6 +22,7 @@ import { WorkspacesModule } from './modules/workspaces/workspaces.module.js';
     AuthModule,
     WorkspacesModule,
     ProjectsModule,
+    IssuesModule,
   ],
   providers: [
     // Berlaku untuk semua rute dan dijalankan sesuai urutan ini.

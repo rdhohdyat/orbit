@@ -8,10 +8,18 @@ import type {
   ProjectPage,
   UpdateProjectInput,
 } from '@orbit/contracts';
-import { and, asc, count, eq, ilike, inArray, ne, or } from 'drizzle-orm';
+import { and, asc, count, eq, ilike, inArray, ne, or, sql } from 'drizzle-orm';
+import { containsPattern } from '../../common/like-pattern.js';
 import { DATABASE } from '../../database/database.module.js';
-import type { Database } from '../../database/database.module.js';
-import { projectMembers, projects, users, workspaceMembers } from '../../database/schema/index.js';
+import type { Database, DatabaseExecutor } from '../../database/database.module.js';
+import {
+  issues,
+  projectMembers,
+  projects,
+  users,
+  workspaceMembers,
+} from '../../database/schema/index.js';
+import { projectArchivedError } from '../access/access.service.js';
 
 const projectColumns = {
   id: projects.id,
@@ -43,7 +51,7 @@ export class ProjectsRepository {
     query: ListProjectsQuery,
     onlyForMember?: string,
   ): Promise<ProjectPage> {
-    const pattern = `%${escapeLikePattern(query.search)}%`;
+    const pattern = containsPattern(query.search);
     const where = and(
       eq(projects.workspaceId, workspaceId),
       query.status ? eq(projects.status, query.status) : ne(projects.status, 'archived'),
@@ -125,8 +133,13 @@ export class ProjectsRepository {
       .onConflictDoNothing({ target: [projectMembers.projectId, projectMembers.userId] });
   }
 
-  async removeMember(workspaceId: string, projectId: string, userId: string): Promise<void> {
-    await this.db
+  async removeMember(
+    workspaceId: string,
+    projectId: string,
+    userId: string,
+    executor: DatabaseExecutor,
+  ): Promise<void> {
+    await executor
       .delete(projectMembers)
       .where(
         and(
@@ -136,13 +149,48 @@ export class ProjectsRepository {
         ),
       );
   }
+
+  /** Mengosongkan penanggung jawab di semua issue milik orang ini. */
+  async unassignIssues(
+    projectId: string,
+    userId: string,
+    executor: DatabaseExecutor,
+  ): Promise<void> {
+    await executor
+      .update(issues)
+      .set({ assigneeId: null, version: sql`${issues.version} + 1` })
+      .where(and(eq(issues.projectId, projectId), eq(issues.assigneeId, userId)));
+  }
+
+  /**
+   * Mengunci proyek sampai transaksi selesai, sehingga perubahan issue di
+   * proyek yang sama berjalan bergantian.
+   */
+  async lockActive(projectId: string, executor: DatabaseExecutor): Promise<void> {
+    const [project] = await executor
+      .select({ status: projects.status })
+      .from(projects)
+      .where(eq(projects.id, projectId))
+      .for('update');
+    if (!project || project.status === 'archived') {
+      throw projectArchivedError();
+    }
+  }
+
+  /** Mengambil nomor berikutnya. Perintah UPDATE ini juga mengunci proyek. */
+  async takeIssueNumber(projectId: string, executor: DatabaseExecutor): Promise<number> {
+    const [project] = await executor
+      .update(projects)
+      .set({ nextIssueNumber: sql`${projects.nextIssueNumber} + 1` })
+      .where(and(eq(projects.id, projectId), ne(projects.status, 'archived')))
+      .returning({ nextIssueNumber: projects.nextIssueNumber });
+    if (!project) {
+      throw projectArchivedError();
+    }
+    return project.nextIssueNumber - 1;
+  }
 }
 
 function inWorkspace(workspaceId: string, projectId: string) {
   return and(eq(projects.id, projectId), eq(projects.workspaceId, workspaceId));
-}
-
-/** Agar % dan _ yang ditulis pengguna dicari sebagai teks biasa. */
-function escapeLikePattern(value: string): string {
-  return value.replace(/[\\%_]/g, '\\$&');
 }

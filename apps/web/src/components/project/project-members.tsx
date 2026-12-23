@@ -6,7 +6,7 @@ import { MemberList } from '@/components/member-list';
 import { QueryState } from '@/components/query-state';
 import { Button } from '@/components/ui/button';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
-import { useCurrentWorkspace } from '@/components/workspace/workspace-shell';
+import { useCurrentWorkspace } from '@/lib/current-workspace';
 import { useChangeProjectMember, useProjectMembers } from '@/lib/projects';
 import { useWorkspaceMembers } from '@/lib/workspaces';
 

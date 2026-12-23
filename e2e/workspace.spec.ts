@@ -27,6 +27,7 @@ test('Owner membuat workspace dan proyek, lalu mengarsipkannya', async ({ page }
   });
 
   await test.step('ubah proyek', async () => {
+    await page.getByRole('link', { name: 'Pengaturan' }).last().click();
     await page.getByLabel('Tenggat').fill('2026-12-31');
     await page.getByRole('button', { name: 'Simpan proyek' }).click();
     await expect(page.getByText('Proyek sudah disimpan.')).toBeVisible();

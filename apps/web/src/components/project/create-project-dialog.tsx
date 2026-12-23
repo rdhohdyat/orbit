@@ -14,7 +14,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { useCurrentWorkspace } from '@/components/workspace/workspace-shell';
+import { useCurrentWorkspace } from '@/lib/current-workspace';
 import { useCreateProject } from '@/lib/projects';
 import { useZodForm } from '@/lib/use-zod-form';
 

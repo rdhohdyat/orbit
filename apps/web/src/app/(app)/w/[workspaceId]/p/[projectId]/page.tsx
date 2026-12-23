@@ -1,9 +1,11 @@
-import type { Metadata } from 'next';
-import { ProjectDetails } from '@/components/project/project-details';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = { title: 'Proyek · Orbit' };
+interface ProjectPageProps {
+  params: Promise<{ workspaceId: string; projectId: string }>;
+}
 
-export default async function ProjectPage({ params }: { params: Promise<{ projectId: string }> }) {
-  const { projectId } = await params;
-  return <ProjectDetails key={projectId} projectId={projectId} />;
+/** Halaman awal proyek adalah papannya. */
+export default async function ProjectPage({ params }: ProjectPageProps) {
+  const { workspaceId, projectId } = await params;
+  redirect(`/w/${workspaceId}/p/${projectId}/board`);
 }

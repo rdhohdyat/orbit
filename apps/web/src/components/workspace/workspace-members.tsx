@@ -3,7 +3,7 @@
 import { MemberList } from '@/components/member-list';
 import { QueryState } from '@/components/query-state';
 import { WorkspacePage } from '@/components/workspace/workspace-page';
-import { useCurrentWorkspace } from '@/components/workspace/workspace-shell';
+import { useCurrentWorkspace } from '@/lib/current-workspace';
 import { useWorkspaceMembers } from '@/lib/workspaces';
 
 export function WorkspaceMembers() {

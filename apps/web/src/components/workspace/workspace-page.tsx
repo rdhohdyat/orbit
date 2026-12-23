@@ -5,18 +5,28 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { IssueSearch } from '@/components/workspace/issue-search';
 import { Sidebar } from '@/components/workspace/sidebar';
+import { cn } from '@/lib/utils';
 
 interface WorkspacePageProps {
   title: string;
   /** Halaman di atas halaman ini, untuk breadcrumb. */
   parent?: { href: string; label: string };
   actions?: ReactNode;
+  /** Memakai seluruh lebar layar, misalnya untuk papan. */
+  isWide?: boolean;
   children: ReactNode;
 }
 
 /** Bagian atas dan isi satu halaman workspace. */
-export function WorkspacePage({ title, parent, actions, children }: WorkspacePageProps) {
+export function WorkspacePage({
+  title,
+  parent,
+  actions,
+  isWide = false,
+  children,
+}: WorkspacePageProps) {
   return (
     <>
       <header className="flex h-16 items-center gap-3 border-b px-4 sm:px-6">
@@ -40,9 +50,10 @@ export function WorkspacePage({ title, parent, actions, children }: WorkspacePag
             </li>
           </ol>
         </nav>
+        <IssueSearch />
         {actions}
       </header>
-      <main className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      <main className={cn('mx-auto space-y-6 px-4 py-6 sm:px-6 sm:py-8', !isWide && 'max-w-4xl')}>
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
         {children}
       </main>
