@@ -20,3 +20,8 @@ export function canManageProjects(role: WorkspaceRole): boolean {
 export function canSeeAllProjects(role: WorkspaceRole): boolean {
   return isManager(role);
 }
+
+/** Member hanya boleh menghapus issue yang dibuatnya sendiri. */
+export function canDeleteIssue(role: WorkspaceRole, isCreator: boolean): boolean {
+  return isManager(role) || isCreator;
+}

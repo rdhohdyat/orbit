@@ -33,8 +33,8 @@ export class AccessService {
     return { userId, workspaceId, role };
   }
 
-  async isWorkspaceMember(userId: string, workspaceId: string): Promise<boolean> {
-    return (await this.accessRepository.findRole(workspaceId, userId)) !== undefined;
+  findRole(userId: string, workspaceId: string): Promise<WorkspaceRole | undefined> {
+    return this.accessRepository.findRole(workspaceId, userId);
   }
 
   async requireProject(
