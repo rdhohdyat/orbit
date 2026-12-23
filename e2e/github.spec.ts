@@ -9,7 +9,10 @@ const REPOSITORY = { installationId: 7, repositoryId: 42, fullName: 'studio-pagi
  * Tes ini memeriksa tampilannya saja. Balasan API untuk GitHub ditiru, karena
  * server tes tidak punya kredensial. Aturannya diuji di apps/api/test/github.spec.ts.
  */
-async function mockGithub(page: Page, state: { login: string | null; connection: unknown }) {
+async function mockGithub(
+  page: Page,
+  state: { login: string | null; connection: unknown; isRevoked?: boolean },
+) {
   await page.route('**/api/github/account', async (route) => {
     if (route.request().method() === 'DELETE') {
       state.login = null;
@@ -18,7 +21,7 @@ async function mockGithub(page: Page, state: { login: string | null; connection:
     return route.fulfill({ json: { isEnabled: true, login: state.login } });
   });
   await page.route('**/projects/*/github', (route) =>
-    route.fulfill({ json: { connection: state.connection } }),
+    route.fulfill({ json: { connection: state.connection, isRevoked: state.isRevoked ?? false } }),
   );
   await page.route('**/projects/*/github/repositories', (route) =>
     route.fulfill({ json: [REPOSITORY] }),
@@ -33,8 +36,12 @@ async function mockGithub(page: Page, state: { login: string | null; connection:
       fullName: REPOSITORY.fullName,
       url: `https://github.com/${REPOSITORY.fullName}`,
       defaultBranch: 'main',
+      needsReview: [],
     };
-    return route.fulfill({ status: 201, json: { connection: state.connection } });
+    return route.fulfill({
+      status: 201,
+      json: { connection: state.connection, isRevoked: state.isRevoked ?? false },
+    });
   });
 }
 
@@ -95,4 +102,31 @@ test('akun GitHub bisa diputuskan dari halaman Akun', async ({ page }) => {
   await section.getByRole('button', { name: 'Putuskan' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Putuskan' }).click();
   await expect(section.getByRole('button', { name: 'Tautkan akun GitHub' })).toBeVisible();
+});
+
+test('koneksi yang dicabut dan kode ambigu dijelaskan kepada Owner', async ({ page }) => {
+  await signInAsDemo(page, 'rani@orbit.test');
+  const project = await createProjectWithIssues(page, []);
+  const state = { login: 'rani-dev', connection: null as unknown, isRevoked: true };
+  await mockGithub(page, state);
+  await page.goto(`${project}/settings`);
+  const section = page.getByRole('region', { name: 'GitHub' });
+  await expect(section).toContainText('akses Orbit di GitHub dicabut');
+  await expect(section.getByRole('button', { name: 'Hubungkan' })).toBeVisible();
+
+  const url = `https://github.com/${REPOSITORY.fullName}`;
+  state.isRevoked = false;
+  state.connection = {
+    access: 'granted',
+    fullName: REPOSITORY.fullName,
+    url,
+    defaultBranch: 'main',
+    needsReview: [{ type: 'pull_request', title: 'UJI-1 dan UJI-2', url: `${url}/pull/7` }],
+  };
+  await page.reload();
+  await expect(section).toContainText('Perlu diperiksa');
+  await expect(section.getByRole('link', { name: 'UJI-1 dan UJI-2' })).toHaveAttribute(
+    'href',
+    `${url}/pull/7`,
+  );
 });
