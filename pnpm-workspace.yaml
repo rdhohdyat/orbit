@@ -1,0 +1,11 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Skrip pascainstalasi yang sengaja tidak dijalankan. Scarf hanya mengirim
+# statistik, dan paket lain sudah menyediakan berkas siap pakai.
+ignoredBuiltDependencies:
+  - '@scarf/scarf'
+  - esbuild
+  - sharp
+  - unrs-resolver
