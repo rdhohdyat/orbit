@@ -2,15 +2,19 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { ProjectStatus, WorkspaceRole } from '@orbit/contracts';
 import { and, eq } from 'drizzle-orm';
 import { DATABASE } from '../../database/database.module.js';
-import type { Database } from '../../database/database.module.js';
+import type { Database, DatabaseExecutor } from '../../database/database.module.js';
 import { projectMembers, projects, workspaceMembers } from '../../database/schema/index.js';
 
 @Injectable()
 export class AccessRepository {
   constructor(@Inject(DATABASE) private readonly db: Database) {}
 
-  async findRole(workspaceId: string, userId: string): Promise<WorkspaceRole | undefined> {
-    const [member] = await this.db
+  async findRole(
+    workspaceId: string,
+    userId: string,
+    executor: DatabaseExecutor = this.db,
+  ): Promise<WorkspaceRole | undefined> {
+    const [member] = await executor
       .select({ role: workspaceMembers.role })
       .from(workspaceMembers)
       .where(

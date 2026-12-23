@@ -19,3 +19,7 @@ export function isPastDate(date: string, timezone: string): boolean {
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(new Date());
   return date < today;
 }
+
+export function isPast(dateTime: string): boolean {
+  return new Date(dateTime).getTime() < Date.now();
+}

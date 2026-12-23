@@ -1,11 +1,6 @@
 import { Body, Controller, Get, Post, Put } from '@nestjs/common';
 import { createWorkspaceSchema, updateWorkspaceSchema } from '@orbit/contracts';
-import type {
-  CreateWorkspaceInput,
-  Member,
-  UpdateWorkspaceInput,
-  Workspace,
-} from '@orbit/contracts';
+import type { CreateWorkspaceInput, UpdateWorkspaceInput, Workspace } from '@orbit/contracts';
 import { UuidParam } from '../../common/uuid-param.js';
 import { ZodValidationPipe } from '../../common/zod-validation.pipe.js';
 import type { AuthenticatedSession } from '../sessions/authenticated-session.js';
@@ -44,13 +39,5 @@ export class WorkspacesController {
     @Body(new ZodValidationPipe(updateWorkspaceSchema)) input: UpdateWorkspaceInput,
   ): Promise<Workspace> {
     return this.workspacesService.update(user.id, workspaceId, input);
-  }
-
-  @Get(':workspaceId/members')
-  listMembers(
-    @CurrentSession() { user }: AuthenticatedSession,
-    @UuidParam('workspaceId') workspaceId: string,
-  ): Promise<Member[]> {
-    return this.workspacesService.listMembers(user.id, workspaceId);
   }
 }

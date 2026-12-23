@@ -1,9 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { Member, UpdateWorkspaceInput, Workspace, WorkspaceRole } from '@orbit/contracts';
+import type { UpdateWorkspaceInput, Workspace, WorkspaceRole } from '@orbit/contracts';
 import { and, asc, eq } from 'drizzle-orm';
 import { DATABASE } from '../../database/database.module.js';
 import type { Database, DatabaseExecutor } from '../../database/database.module.js';
-import { users, workspaceMembers, workspaces } from '../../database/schema/index.js';
+import { workspaceMembers, workspaces } from '../../database/schema/index.js';
 
 const workspaceColumns = {
   id: workspaces.id,
@@ -26,11 +26,15 @@ export class WorkspacesRepository {
     return workspace;
   }
 
+  /** Tidak mengubah apa pun jika orang ini sudah menjadi anggota. */
   async addMember(
     data: { workspaceId: string; userId: string; role: WorkspaceRole },
     executor: DatabaseExecutor,
   ): Promise<void> {
-    await executor.insert(workspaceMembers).values(data);
+    await executor
+      .insert(workspaceMembers)
+      .values(data)
+      .onConflictDoNothing({ target: [workspaceMembers.workspaceId, workspaceMembers.userId] });
   }
 
   async listForUser(userId: string): Promise<Workspace[]> {
@@ -55,17 +59,16 @@ export class WorkspacesRepository {
     await this.db.update(workspaces).set(input).where(eq(workspaces.id, workspaceId));
   }
 
-  async listMembers(workspaceId: string): Promise<Member[]> {
-    return this.db
-      .select({
-        userId: users.id,
-        name: users.name,
-        email: users.email,
-        role: workspaceMembers.role,
-      })
-      .from(workspaceMembers)
-      .innerJoin(users, eq(users.id, workspaceMembers.userId))
-      .where(eq(workspaceMembers.workspaceId, workspaceId))
-      .orderBy(asc(users.name), asc(users.id));
+  /**
+   * Membuat perubahan anggota dan undangan di satu workspace berjalan
+   * bergantian. Jenis kunci ini tidak menghalangi penyimpanan data lain yang
+   * hanya merujuk ke workspace, misalnya issue baru.
+   */
+  async lock(workspaceId: string, executor: DatabaseExecutor): Promise<void> {
+    await executor
+      .select({ id: workspaces.id })
+      .from(workspaces)
+      .where(eq(workspaces.id, workspaceId))
+      .for('no key update');
   }
 }

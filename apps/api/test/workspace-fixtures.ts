@@ -22,7 +22,7 @@ export async function createProject(
   return response.body as Project;
 }
 
-/** Undangan baru ada di Sprint 2, jadi tes menambah anggota lewat database. */
+/** Jalan pintas agar tes yang tidak menguji undangan tetap singkat. */
 export async function joinWorkspace(
   db: Database,
   workspaceId: string,

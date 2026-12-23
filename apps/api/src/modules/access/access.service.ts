@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { canSeeAllProjects } from '@orbit/contracts';
 import type { ProjectStatus, WorkspaceRole } from '@orbit/contracts';
 import { AppError } from '../../common/app-error.js';
+import type { DatabaseExecutor } from '../../database/database.module.js';
 import { AccessRepository } from './access.repository.js';
 
 export interface WorkspaceAccess {
@@ -24,17 +25,28 @@ export interface ProjectAccess extends WorkspaceAccess {
 export class AccessService {
   constructor(private readonly accessRepository: AccessRepository) {}
 
-  /** Bukan anggota mendapat 404 agar keberadaan workspace tidak bocor. */
-  async requireWorkspace(userId: string, workspaceId: string): Promise<WorkspaceAccess> {
-    const role = await this.accessRepository.findRole(workspaceId, userId);
+  /**
+   * Bukan anggota mendapat 404 agar keberadaan workspace tidak bocor. Isi
+   * `executor` jika peran harus dibaca di dalam transaksi yang sedang berjalan.
+   */
+  async requireWorkspace(
+    userId: string,
+    workspaceId: string,
+    executor?: DatabaseExecutor,
+  ): Promise<WorkspaceAccess> {
+    const role = await this.accessRepository.findRole(workspaceId, userId, executor);
     if (!role) {
       throw new AppError(404, { code: 'NOT_FOUND', message: 'Workspace tidak ditemukan.' });
     }
     return { userId, workspaceId, role };
   }
 
-  findRole(userId: string, workspaceId: string): Promise<WorkspaceRole | undefined> {
-    return this.accessRepository.findRole(workspaceId, userId);
+  findRole(
+    userId: string,
+    workspaceId: string,
+    executor?: DatabaseExecutor,
+  ): Promise<WorkspaceRole | undefined> {
+    return this.accessRepository.findRole(workspaceId, userId, executor);
   }
 
   async requireProject(

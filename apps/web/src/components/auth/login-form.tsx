@@ -11,6 +11,7 @@ import { FormError } from '@/components/form-message';
 import { TextLink } from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { ApiRequestError, apiSend } from '@/lib/api-client';
+import { takePathAfterLogin } from '@/lib/invitation-return';
 import { useZodForm } from '@/lib/use-zod-form';
 
 export function LoginForm() {
@@ -20,7 +21,7 @@ export function LoginForm() {
     mutationFn: (input: LoginInput) => apiSend('POST', '/api/auth/login', input),
     onSuccess: () => {
       queryClient.clear();
-      router.replace('/');
+      router.replace(takePathAfterLogin());
     },
   });
   const { errors, formProps } = useZodForm(loginSchema, (values) => login.mutate(values));
