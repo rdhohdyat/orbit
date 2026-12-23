@@ -2,7 +2,7 @@
 
 Aplikasi untuk mengelola issue dan sprint tim software, dengan aktivitas GitHub yang terhubung ke papan Kanban. Kebutuhan lengkapnya ada di [ORBIT.md](ORBIT.md).
 
-**Status:** Sprint 2 selesai. Yang sudah tersedia: akun, workspace, undangan tim, izin per peran, proyek, issue, papan Kanban, sprint, laporan, dan dashboard. Berikutnya integrasi GitHub.
+**Status:** Sprint 3 sedang dikerjakan. Yang sudah tersedia: akun, workspace, undangan tim, izin per peran, proyek, issue, papan Kanban, sprint, laporan, dashboard, dan koneksi ke repositori GitHub. Berikutnya webhook dan panel Development.
 
 ## Menjalankan dari nol
 
@@ -52,6 +52,8 @@ Masuk dengan salah satu akun demo. Password semuanya `orbit-demo`.
 | `sari@orbit.test`  | Member                                    |
 
 Untuk mencoba pendaftaran, buat akun di http://localhost:3000/register, lalu buka tautan verifikasinya di http://localhost:8025.
+
+Fitur GitHub nonaktif sampai kredensialnya diisi. Caranya ada di [Menyiapkan GitHub App](docs/github-app.md).
 
 ## Struktur
 
