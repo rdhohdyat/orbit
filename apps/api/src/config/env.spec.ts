@@ -23,6 +23,23 @@ describe('parseEnv', () => {
     );
   });
 
+  it('GitHub boleh kosong, tetapi tidak boleh terisi sebagian', () => {
+    const github = {
+      GITHUB_CLIENT_ID: 'Iv1.contoh',
+      GITHUB_CLIENT_SECRET: 'contoh',
+      TOKEN_ENCRYPTION_KEY: Buffer.alloc(32).toString('base64'),
+    };
+
+    expect(parseEnv({ ...validEnv, GITHUB_CLIENT_ID: '' }).GITHUB_CLIENT_ID).toBeUndefined();
+    expect(parseEnv({ ...validEnv, ...github })).toMatchObject(github);
+    expect(() => parseEnv({ ...validEnv, ...github, GITHUB_CLIENT_SECRET: '' })).toThrow(
+      /: GITHUB_CLIENT_SECRET$/,
+    );
+    expect(() => parseEnv({ ...validEnv, ...github, TOKEN_ENCRYPTION_KEY: 'cGVuZGVr' })).toThrow(
+      /: TOKEN_ENCRYPTION_KEY$/,
+    );
+  });
+
   it('tidak menampilkan nilai yang salah', () => {
     expect(() => parseEnv({ ...validEnv, DATABASE_URL: 'rahasia-sekali' })).toThrow(
       /^(?!.*rahasia-sekali).*DATABASE_URL/,

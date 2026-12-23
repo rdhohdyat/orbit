@@ -29,6 +29,11 @@ export function canManageSprints(role: WorkspaceRole): boolean {
   return isManager(role);
 }
 
+/** Menghubungkan, menyinkronkan, dan memutuskan repositori GitHub. */
+export function canManageRepositories(role: WorkspaceRole): boolean {
+  return isManager(role);
+}
+
 /** Member hanya melihat proyek yang diikuti. */
 export function canSeeAllProjects(role: WorkspaceRole): boolean {
   return isManager(role);

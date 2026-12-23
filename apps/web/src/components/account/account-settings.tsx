@@ -3,6 +3,7 @@
 import { ChangePasswordForm } from '@/components/account/change-password-form';
 import { ProfileForm } from '@/components/account/profile-form';
 import { AppHeader } from '@/components/app-header';
+import { GithubAccount } from '@/components/github/github-account';
 import { useCurrentUser } from '@/lib/current-user';
 
 export function AccountSettings() {
@@ -21,6 +22,7 @@ export function AccountSettings() {
           <p className="text-sm text-muted-foreground">{user.email}</p>
         </div>
         <ProfileForm user={user} />
+        <GithubAccount />
         <ChangePasswordForm email={user.email} />
       </main>
     </>

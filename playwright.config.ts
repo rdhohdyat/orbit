@@ -10,6 +10,13 @@ if (!testDatabaseUrl) {
   throw new Error('TEST_DATABASE_URL belum diisi. Salin .env.example menjadi .env.');
 }
 
+// Tes tidak pernah memanggil GitHub asli, walau kredensialnya ada di .env.
+const NO_GITHUB = {
+  GITHUB_CLIENT_ID: '',
+  GITHUB_CLIENT_SECRET: '',
+  TOKEN_ENCRYPTION_KEY: '',
+};
+
 // Memakai hasil build dan port yang sama dengan `pnpm dev`, jadi hentikan
 // `pnpm dev` dulu sebelum menjalankan tes ini.
 export default defineConfig({
@@ -23,7 +30,7 @@ export default defineConfig({
     {
       command: 'pnpm db:migrate && pnpm db:seed && pnpm --filter @orbit/api start',
       url: 'http://localhost:4000/api/health',
-      env: { DATABASE_URL: testDatabaseUrl, API_PORT: '4000' },
+      env: { DATABASE_URL: testDatabaseUrl, ...NO_GITHUB, API_PORT: '4000' },
     },
     { command: 'pnpm --filter @orbit/web start', url: 'http://localhost:3000' },
   ],

@@ -1,6 +1,7 @@
 export * from './auth.js';
 export * from './dashboard.js';
 export * from './error.js';
+export * from './github.js';
 export * from './health.js';
 export * from './invitation.js';
 export * from './issue.js';

@@ -2,14 +2,41 @@ import { z } from 'zod';
 
 const port = z.coerce.number().int().min(1).max(65535);
 
-const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-  API_PORT: port.default(4000),
-  WEB_ORIGIN: z.url({ protocol: /^https?$/ }),
-  SMTP_HOST: z.string().min(1),
-  SMTP_PORT: port,
-});
+/** Baris seperti `NAMA=` di .env dianggap belum diisi. */
+function optional<T extends z.ZodType>(schema: T) {
+  return z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
+}
+
+const GITHUB_VARIABLES = [
+  'GITHUB_CLIENT_ID',
+  'GITHUB_CLIENT_SECRET',
+  'TOKEN_ENCRYPTION_KEY',
+] as const;
+
+const envSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    API_PORT: port.default(4000),
+    WEB_ORIGIN: z.url({ protocol: /^https?$/ }),
+    SMTP_HOST: z.string().min(1),
+    SMTP_PORT: port,
+    GITHUB_CLIENT_ID: optional(z.string()),
+    GITHUB_CLIENT_SECRET: optional(z.string()),
+    /** 32 byte acak dalam bentuk base64. */
+    TOKEN_ENCRYPTION_KEY: optional(
+      z.base64().refine((value) => Buffer.from(value, 'base64').length === 32),
+    ),
+  })
+  // GitHub boleh dinonaktifkan, tetapi tidak boleh terisi sebagian.
+  .superRefine((env, context) => {
+    const missing = GITHUB_VARIABLES.filter((name) => env[name] === undefined);
+    if (missing.length > 0 && missing.length < GITHUB_VARIABLES.length) {
+      for (const name of missing) {
+        context.addIssue({ code: 'custom', path: [name] });
+      }
+    }
+  });
 
 export type Env = z.infer<typeof envSchema>;
 

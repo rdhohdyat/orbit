@@ -2,6 +2,7 @@
 
 import { canManageProjects } from '@orbit/contracts';
 import type { Project } from '@orbit/contracts';
+import { ProjectGithub } from '@/components/github/project-github';
 import { ArchiveProject } from '@/components/project/archive-project';
 import { ProjectForm } from '@/components/project/project-form';
 import { ProjectMembers } from '@/components/project/project-members';
@@ -22,6 +23,7 @@ export function ProjectSettings() {
       </div>
       {canEdit ? <ProjectForm project={project} /> : <ProjectSummary project={project} />}
       <ProjectMembers projectId={project.id} canEdit={canEdit} />
+      <ProjectGithub />
       {canEdit && <ArchiveProject project={project} />}
     </div>
   );
