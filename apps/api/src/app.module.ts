@@ -5,7 +5,9 @@ import { ConfigModule } from './config/config.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { InvitationsModule } from './modules/invitations/invitations.module.js';
 import { IssuesModule } from './modules/issues/issues.module.js';
+import { MembersModule } from './modules/members/members.module.js';
 import { ProjectsModule } from './modules/projects/projects.module.js';
 import { SessionGuard } from './modules/sessions/session.guard.js';
 import { SessionsModule } from './modules/sessions/sessions.module.js';
@@ -21,6 +23,8 @@ import { WorkspacesModule } from './modules/workspaces/workspaces.module.js';
     UsersModule,
     AuthModule,
     WorkspacesModule,
+    MembersModule,
+    InvitationsModule,
     ProjectsModule,
     IssuesModule,
   ],

@@ -1,11 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { canManageWorkspace } from '@orbit/contracts';
-import type {
-  CreateWorkspaceInput,
-  Member,
-  UpdateWorkspaceInput,
-  Workspace,
-} from '@orbit/contracts';
+import type { CreateWorkspaceInput, UpdateWorkspaceInput, Workspace } from '@orbit/contracts';
 import { AppError } from '../../common/app-error.js';
 import { DATABASE } from '../../database/database.module.js';
 import type { Database } from '../../database/database.module.js';
@@ -54,10 +49,5 @@ export class WorkspacesService {
 
     await this.workspacesRepository.update(workspaceId, input);
     return this.get(userId, workspaceId);
-  }
-
-  async listMembers(userId: string, workspaceId: string): Promise<Member[]> {
-    await this.accessService.requireWorkspace(userId, workspaceId);
-    return this.workspacesRepository.listMembers(workspaceId);
   }
 }

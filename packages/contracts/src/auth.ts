@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const emailSchema = z
+export const emailSchema = z
   .string()
   .trim()
   .toLowerCase()
@@ -25,7 +25,7 @@ const currentPasswordSchema = z
   .min(1, 'Password wajib diisi.')
   .max(128, 'Password maksimal 128 karakter.');
 
-const tokenSchema = z.string().min(1).max(200);
+export const tokenSchema = z.string().min(1).max(200);
 
 export const registerSchema = z.object({
   name: nameSchema,

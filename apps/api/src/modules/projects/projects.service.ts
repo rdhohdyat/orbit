@@ -102,10 +102,11 @@ export class ProjectsService {
     memberId: string,
   ): Promise<void> {
     await this.requireManageable(userId, workspaceId, projectId);
-    const role = await this.accessService.findRole(memberId, workspaceId);
 
     await this.db.transaction(async (tx) => {
       await this.projectsRepository.lockActive(projectId, tx);
+      // Dibaca setelah proyek terkunci, agar tidak berubah di tengah proses.
+      const role = await this.accessService.findRole(memberId, workspaceId, tx);
       await this.projectsRepository.removeMember(workspaceId, projectId, memberId, tx);
       // Owner dan Admin tetap punya akses, jadi issue mereka tidak dikosongkan.
       if (!role || !canSeeAllProjects(role)) {

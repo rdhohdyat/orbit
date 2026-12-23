@@ -12,6 +12,15 @@ export function canManageWorkspace(role: WorkspaceRole): boolean {
   return isManager(role);
 }
 
+/** Mengundang, mengubah peran, dan mengeluarkan anggota selain Owner. */
+export function canManageMembers(role: WorkspaceRole): boolean {
+  return isManager(role);
+}
+
+export function canTransferOwnership(role: WorkspaceRole): boolean {
+  return role === 'owner';
+}
+
 export function canManageProjects(role: WorkspaceRole): boolean {
   return isManager(role);
 }
