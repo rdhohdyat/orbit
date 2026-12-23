@@ -17,6 +17,7 @@ import { GithubTokensService } from './github-tokens.service.js';
 import { GithubClient } from './github.client.js';
 import type { GithubRepository } from './github.client.js';
 import { RepositoryConnectionsRepository } from './repository-connections.repository.js';
+import { WebhookEventsRepository } from './webhook-events.repository.js';
 
 @Injectable()
 export class RepositoryConnectionsService {
@@ -24,15 +25,16 @@ export class RepositoryConnectionsService {
     @Inject(DATABASE) private readonly db: Database,
     private readonly projectsRepository: ProjectsRepository,
     private readonly connectionsRepository: RepositoryConnectionsRepository,
+    private readonly eventsRepository: WebhookEventsRepository,
     private readonly accessService: GithubAccessService,
     private readonly tokensService: GithubTokensService,
     private readonly githubClient: GithubClient,
   ) {}
 
-  async get({ userId, projectId }: ProjectAccess): Promise<ProjectGithub> {
-    const connection = await this.connectionsRepository.findActive(projectId);
-    if (!connection) {
-      return { connection: null };
+  async get({ userId, projectId, role }: ProjectAccess): Promise<ProjectGithub> {
+    const connection = await this.connectionsRepository.findLatest(projectId);
+    if (connection?.status !== 'active') {
+      return { connection: null, isRevoked: connection?.status === 'revoked' };
     }
 
     const access = await this.accessService.check(userId, connection);
@@ -42,9 +44,12 @@ export class RepositoryConnectionsService {
           fullName: connection.fullName,
           url: `https://github.com/${connection.fullName}`,
           defaultBranch: connection.defaultBranch,
+          needsReview: canManageRepositories(role)
+            ? await this.eventsRepository.listReviewItems(connection.id)
+            : [],
         }
       : { access: 'denied', reason: access.reason };
-    return { connection: visible };
+    return { connection: visible, isRevoked: false };
   }
 
   /** Repositori yang boleh dihubungkan pengguna: ia harus admin di GitHub. */

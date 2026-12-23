@@ -1,15 +1,22 @@
+import type { GithubReviewItem } from '@orbit/contracts';
 import { sql } from 'drizzle-orm';
 import {
   bigint,
   boolean,
+  foreignKey,
   index,
+  integer,
+  jsonb,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
+import type { WebhookPayload } from '../../modules/github/webhook-payload.js';
+import { issues } from './issues.js';
 import { projects } from './projects.js';
 import { sessions } from './sessions.js';
 import { users } from './users.js';
@@ -76,5 +83,104 @@ export const repositoryConnections = pgTable(
     uniqueIndex('repository_connections_one_per_repository')
       .on(table.repositoryId)
       .where(sql`${table.status} = 'active'`),
+  ],
+);
+
+export const webhookEventStatus = pgEnum('webhook_event_status', [
+  'received',
+  'processed',
+  'ignored',
+  'needs_review',
+  'failed',
+]);
+
+/** Setiap pengiriman dari GitHub dicatat satu kali, walau dikirim ulang. */
+export const webhookEvents = pgTable(
+  'webhook_events',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    deliveryId: text('delivery_id').notNull().unique(),
+    event: text('event').notNull(),
+    action: text('action'),
+    installationId: bigint('installation_id', { mode: 'number' }),
+    repositoryId: bigint('repository_id', { mode: 'number' }),
+    /** Kosong untuk pesan tentang instalasi, atau jika repositorinya tidak terhubung. */
+    connectionId: uuid('connection_id').references(() => repositoryConnections.id, {
+      onDelete: 'cascade',
+    }),
+    /** Hanya data yang dipakai worker. Dikosongkan setelah selesai. */
+    payload: jsonb('payload').$type<WebhookPayload>(),
+    /** Aktivitas yang menyebut lebih dari satu issue. */
+    reviewItems: jsonb('review_items').$type<GithubReviewItem[]>().notNull().default([]),
+    status: webhookEventStatus('status').notNull().default('received'),
+    attempts: integer('attempts').notNull().default(0),
+    receivedAt: timestamp('received_at', { withTimezone: true }).notNull().defaultNow(),
+    processedAt: timestamp('processed_at', { withTimezone: true }),
+  },
+  (table) => [
+    index('webhook_events_connection_idx').on(table.connectionId, table.status, table.receivedAt),
+  ],
+);
+
+export const pullRequestState = pgEnum('github_pull_request_state', [
+  'draft',
+  'open',
+  'closed',
+  'merged',
+]);
+
+export const githubPullRequests = pgTable(
+  'github_pull_requests',
+  {
+    connectionId: uuid('connection_id')
+      .notNull()
+      .references(() => repositoryConnections.id, { onDelete: 'cascade' }),
+    number: integer('number').notNull(),
+    title: text('title').notNull(),
+    url: text('url').notNull(),
+    state: pullRequestState('state').notNull(),
+    headBranch: text('head_branch').notNull(),
+    headSha: text('head_sha').notNull(),
+    mergeCommitSha: text('merge_commit_sha'),
+    /** Nama pengguna GitHub yang diminta meninjau. */
+    reviewers: text('reviewers').array().notNull(),
+    mergedAt: timestamp('merged_at', { withTimezone: true }),
+    /** Dipakai untuk menolak data yang lebih lama daripada yang sudah tersimpan. */
+    githubUpdatedAt: timestamp('github_updated_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.connectionId, table.number] })],
+);
+
+export const developmentLinkType = pgEnum('development_link_type', [
+  'branch',
+  'commit',
+  'pull_request',
+]);
+
+export const issueDevelopmentLinks = pgTable(
+  'issue_development_links',
+  {
+    issueId: uuid('issue_id')
+      .notNull()
+      .references(() => issues.id, { onDelete: 'cascade' }),
+    connectionId: uuid('connection_id').notNull(),
+    type: developmentLinkType('type').notNull(),
+    /** Nama branch, SHA commit, atau nomor PR. */
+    externalKey: text('external_key').notNull(),
+    title: text('title').notNull(),
+    url: text('url').notNull(),
+    occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    // Diberi nama sendiri karena nama bawaannya melebihi batas PostgreSQL.
+    primaryKey({
+      name: 'issue_development_links_pk',
+      columns: [table.issueId, table.connectionId, table.type, table.externalKey],
+    }),
+    foreignKey({
+      name: 'issue_development_links_connection_fk',
+      columns: [table.connectionId],
+      foreignColumns: [repositoryConnections.id],
+    }).onDelete('cascade'),
   ],
 );

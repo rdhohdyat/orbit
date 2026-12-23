@@ -1,3 +1,4 @@
+import { createPrivateKey } from 'node:crypto';
 import { z } from 'zod';
 
 const port = z.coerce.number().int().min(1).max(65535);
@@ -7,9 +8,19 @@ function optional<T extends z.ZodType>(schema: T) {
   return z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
 }
 
+function isPrivateKey(value: string): boolean {
+  try {
+    return createPrivateKey(Buffer.from(value, 'base64')).asymmetricKeyType === 'rsa';
+  } catch {
+    return false;
+  }
+}
+
 const GITHUB_VARIABLES = [
   'GITHUB_CLIENT_ID',
   'GITHUB_CLIENT_SECRET',
+  'GITHUB_PRIVATE_KEY',
+  'GITHUB_WEBHOOK_SECRET',
   'TOKEN_ENCRYPTION_KEY',
 ] as const;
 
@@ -23,6 +34,9 @@ const envSchema = z
     SMTP_PORT: port,
     GITHUB_CLIENT_ID: optional(z.string()),
     GITHUB_CLIENT_SECRET: optional(z.string()),
+    /** Isi berkas .pem dari GitHub dalam bentuk base64, agar muat di satu baris. */
+    GITHUB_PRIVATE_KEY: optional(z.base64().refine(isPrivateKey)),
+    GITHUB_WEBHOOK_SECRET: optional(z.string().min(16)),
     /** 32 byte acak dalam bentuk base64. */
     TOKEN_ENCRYPTION_KEY: optional(
       z.base64().refine((value) => Buffer.from(value, 'base64').length === 32),

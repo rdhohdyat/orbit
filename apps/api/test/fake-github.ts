@@ -2,7 +2,11 @@ import { randomInt } from 'node:crypto';
 import {
   GithubUnauthorizedError,
   GithubUnavailableError,
-} from '../src/modules/github/github.client.js';
+} from '../src/modules/github/github-http.js';
+import type {
+  GithubAppClient,
+  GithubPullRequest,
+} from '../src/modules/github/github-app.client.js';
 import type {
   GithubClient,
   GithubInstallation,
@@ -22,13 +26,18 @@ interface FakeRepository {
 }
 
 /** GitHub di dalam memori. Isinya diatur tes, dan kodenya sama dengan `login`. */
-export class FakeGithub implements Pick<GithubClient, keyof GithubClient> {
+export class FakeGithub
+  implements Pick<GithubClient, keyof GithubClient>, Pick<GithubAppClient, keyof GithubAppClient>
+{
   isDown = false;
+  /** Lama menunggu yang diminta saat GitHub sedang mati. */
+  retryAfterSeconds?: number;
   refreshCount = 0;
   repositoryRequests = 0;
   private tokenCount = 0;
   private readonly accounts = new Map<string, FakeAccount>();
   private readonly repositories: FakeRepository[] = [];
+  private readonly pullRequests = new Map<string, GithubPullRequest>();
   private readonly accessTokens = new Map<string, FakeAccount>();
   private readonly refreshOwners = new Map<string, FakeAccount>();
 
@@ -56,6 +65,50 @@ export class FakeGithub implements Pick<GithubClient, keyof GithubClient> {
         }
       }
     }
+  }
+
+  /** Meniru GitHub App yang dilepas dari repositori. */
+  uninstall(repository: FakeRepository): void {
+    this.repositories.splice(this.repositories.indexOf(repository), 1);
+  }
+
+  /** Kondisi terbaru PR di GitHub. */
+  savePullRequest(
+    repository: FakeRepository,
+    changes: Partial<GithubPullRequest>,
+  ): GithubPullRequest {
+    const number = changes.number ?? 1;
+    const pullRequest: GithubPullRequest = {
+      number,
+      title: 'Perbaiki tombol',
+      html_url: `https://github.com/${repository.full_name}/pull/${number}`,
+      state: 'open',
+      draft: false,
+      merged_at: null,
+      merge_commit_sha: null,
+      updated_at: new Date(),
+      head: { ref: 'perbaikan', sha: 'a'.repeat(40) },
+      base: { repo: { id: repository.id } },
+      requested_reviewers: [],
+      ...changes,
+    };
+    this.pullRequests.set(`${repository.id}#${number}`, pullRequest);
+    return pullRequest;
+  }
+
+  async findPullRequest(
+    { repositoryId }: { repositoryId: number },
+    number: number,
+  ): Promise<GithubPullRequest | undefined> {
+    this.assertUp();
+    return this.pullRequests.get(`${repositoryId}#${number}`);
+  }
+
+  async listRepositoryIds(installationId: number): Promise<number[]> {
+    this.assertUp();
+    return this.repositories
+      .filter((repository) => repository.installationId === installationId)
+      .map((repository) => repository.id);
   }
 
   async exchangeCode(code: string): Promise<GithubTokens> {
@@ -101,10 +154,14 @@ export class FakeGithub implements Pick<GithubClient, keyof GithubClient> {
     return repository && toVisible(repository, account);
   }
 
-  private requireAccount(token: string): FakeAccount {
+  private assertUp(): void {
     if (this.isDown) {
-      throw new GithubUnavailableError('GitHub sedang mati');
+      throw new GithubUnavailableError('GitHub sedang mati', this.retryAfterSeconds);
     }
+  }
+
+  private requireAccount(token: string): FakeAccount {
+    this.assertUp();
     const account = this.accessTokens.get(token);
     if (!account) {
       throw new GithubUnauthorizedError('Token GitHub ditolak');

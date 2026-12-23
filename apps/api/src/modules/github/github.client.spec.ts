@@ -1,10 +1,14 @@
+import { generateKeyPairSync } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { GithubClient, GithubUnauthorizedError, GithubUnavailableError } from './github.client.js';
+import { GithubClient } from './github.client.js';
+import { GithubUnauthorizedError, GithubUnavailableError } from './github-http.js';
 
 const client = new GithubClient({
   clientId: 'client-id',
   clientSecret: 'client-secret',
   callbackUrl: 'http://localhost:3000/api/github/callback',
+  privateKey: generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey,
+  webhookSecret: 'rahasia-webhook',
   encryptionKey: Buffer.alloc(32),
 });
 

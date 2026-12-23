@@ -1,10 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq } from 'drizzle-orm';
+import { and, desc, eq, notInArray } from 'drizzle-orm';
 import { DATABASE } from '../../database/database.module.js';
 import type { Database, DatabaseExecutor } from '../../database/database.module.js';
-import { repositoryConnections } from '../../database/schema/index.js';
+import { projects, repositoryConnections } from '../../database/schema/index.js';
 
-export type ActiveConnection = typeof repositoryConnections.$inferSelect;
+export type RepositoryConnectionRow = typeof repositoryConnections.$inferSelect;
+export type LockedConnection = RepositoryConnectionRow & { projectKey: string };
 
 /** AccessService sudah memastikan proyeknya berada di workspace yang diminta. */
 @Injectable()
@@ -14,12 +15,70 @@ export class RepositoryConnectionsRepository {
   async findActive(
     projectId: string,
     executor: DatabaseExecutor = this.db,
-  ): Promise<ActiveConnection | undefined> {
+  ): Promise<RepositoryConnectionRow | undefined> {
     const [connection] = await executor
       .select()
       .from(repositoryConnections)
       .where(isActiveIn(projectId));
     return connection;
+  }
+
+  /** Koneksi baru hanya bisa dibuat setelah yang lama berhenti. */
+  async findLatest(projectId: string): Promise<RepositoryConnectionRow | undefined> {
+    const [connection] = await this.db
+      .select()
+      .from(repositoryConnections)
+      .where(eq(repositoryConnections.projectId, projectId))
+      .orderBy(desc(repositoryConnections.createdAt))
+      .limit(1);
+    return connection;
+  }
+
+  listActiveByInstallation(
+    installationId: number,
+    executor: DatabaseExecutor,
+  ): Promise<{ id: string; repositoryId: number }[]> {
+    return executor
+      .select({ id: repositoryConnections.id, repositoryId: repositoryConnections.repositoryId })
+      .from(repositoryConnections)
+      .where(isActiveInstallation(installationId));
+  }
+
+  async findActiveById(id: string): Promise<RepositoryConnectionRow | undefined> {
+    const [connection] = await this.db
+      .select()
+      .from(repositoryConnections)
+      .where(isActiveConnection(id));
+    return connection;
+  }
+
+  async lockActiveById(
+    id: string,
+    executor: DatabaseExecutor,
+  ): Promise<LockedConnection | undefined> {
+    const [row] = await executor
+      .select({ connection: repositoryConnections, projectKey: projects.key })
+      .from(repositoryConnections)
+      .innerJoin(projects, eq(projects.id, repositoryConnections.projectId))
+      .where(isActiveConnection(id))
+      .for('update', { of: repositoryConnections });
+    return row && { ...row.connection, projectKey: row.projectKey };
+  }
+
+  async revokeExcept(
+    installationId: number,
+    repositoryIds: number[],
+    executor: DatabaseExecutor,
+  ): Promise<void> {
+    await executor
+      .update(repositoryConnections)
+      .set({ status: 'revoked' })
+      .where(
+        and(
+          isActiveInstallation(installationId),
+          notInArray(repositoryConnections.repositoryId, repositoryIds),
+        ),
+      );
   }
 
   /** Mengembalikan false jika repositori sudah terhubung ke proyek lain. */
@@ -41,6 +100,17 @@ export class RepositoryConnectionsRepository {
       .set({ status: 'disconnected' })
       .where(isActiveIn(projectId));
   }
+}
+
+function isActiveConnection(id: string) {
+  return and(eq(repositoryConnections.id, id), eq(repositoryConnections.status, 'active'));
+}
+
+function isActiveInstallation(installationId: number) {
+  return and(
+    eq(repositoryConnections.installationId, installationId),
+    eq(repositoryConnections.status, 'active'),
+  );
 }
 
 function isActiveIn(projectId: string) {
