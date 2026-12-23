@@ -15,7 +15,8 @@ export const issueLabelsSchema = z
   .array(z.string().trim().min(1).max(30, 'Satu label maksimal 30 karakter.'))
   .max(10, 'Maksimal 10 label.');
 
-const issueFieldsSchema = z.strictObject({
+/** Isian yang bisa diubah pengguna. Form di web juga memakainya. */
+export const issueFieldsSchema = z.strictObject({
   type: issueTypeSchema,
   title: z.string().trim().min(1, 'Judul wajib diisi.').max(200, 'Judul maksimal 200 karakter.'),
   description: longTextSchema,
@@ -36,9 +37,16 @@ const issueFieldsSchema = z.strictObject({
   acceptanceCriteria: longTextSchema,
 });
 
-export const createIssueSchema = issueFieldsSchema.extend({
-  status: issueStatusSchema.extract(['backlog', 'todo']).default('backlog'),
-});
+export const createIssueSchema = issueFieldsSchema
+  .extend({
+    status: issueStatusSchema.extract(['backlog', 'todo']).default('backlog'),
+    /** Diisi jika issue dibuat langsung di dalam sprint yang sedang berjalan. */
+    sprintId: z.uuid().nullable().default(null),
+  })
+  .refine((issue) => issue.sprintId === null || issue.status === 'todo', {
+    path: ['status'],
+    message: 'Issue baru di sprint aktif harus berstatus Todo.',
+  });
 export type CreateIssueInput = z.infer<typeof createIssueSchema>;
 
 /** Versi terakhir yang dilihat pengguna. API menolak jika sudah tertinggal. */
@@ -70,6 +78,8 @@ export const listIssuesQuerySchema = z.object({
   /** ID pengguna, atau `none` untuk issue yang belum ditugaskan. */
   assignee: z.union([z.uuid(), z.literal('none')]).optional(),
   due: z.enum(['overdue', 'next_7_days']).optional(),
+  /** `active` hanya menampilkan issue di sprint yang sedang berjalan. */
+  sprint: z.enum(['active']).optional(),
 });
 export type ListIssuesQuery = z.infer<typeof listIssuesQuerySchema>;
 
@@ -89,6 +99,10 @@ export const issueSummarySchema = z.object({
   assignee: personSchema.nullable(),
   dueDate: z.iso.date().nullable(),
   labels: z.array(z.string()),
+  /** Sprint yang belum ditutup. */
+  sprint: z
+    .object({ id: z.uuid(), name: z.string(), status: z.enum(['planned', 'active']) })
+    .nullable(),
   version: z.number().int(),
 });
 export type IssueSummary = z.infer<typeof issueSummarySchema>;
@@ -108,6 +122,7 @@ export const issueTransitionSchema = z.object({
   fromStatus: issueStatusSchema,
   toStatus: issueStatusSchema,
   reason: z.string(),
+  source: z.enum(['manual', 'sprint_start', 'sprint_close']),
   actor: personSchema,
   createdAt: z.iso.datetime(),
 });

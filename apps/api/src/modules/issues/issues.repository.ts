@@ -20,6 +20,8 @@ import {
   labels,
   projectMembers,
   projects,
+  sprintIssues,
+  sprints,
   users,
   workspaceMembers,
   workspaces,
@@ -35,6 +37,10 @@ const assignees = alias(users, 'assignees');
 const creators = alias(users, 'creators');
 
 const code = sql<string>`${projects.key} || '-' || ${issues.number}`;
+
+// Baris yang dilepas tidak ikut digabung, jadi `closed` tidak pernah muncul.
+const openSprintStatus = sql<'planned' | 'active'>`${sprints.status}`;
+const isOpenSprintIssue = and(eq(sprintIssues.issueId, issues.id), isNull(sprintIssues.releasedAt));
 
 const summaryColumns = {
   id: issues.id,
@@ -52,6 +58,7 @@ const summaryColumns = {
     where ${issueLabels.issueId} = ${issues.id}
     order by lower(${labels.name})
   )`,
+  sprint: { id: sprints.id, name: sprints.name, status: openSprintStatus },
   version: issues.version,
 };
 
@@ -88,6 +95,8 @@ export class IssuesRepository {
       .innerJoin(projects, eq(projects.id, issues.projectId))
       .innerJoin(workspaces, eq(workspaces.id, projects.workspaceId))
       .leftJoin(assignees, eq(assignees.id, issues.assigneeId))
+      .leftJoin(sprintIssues, isOpenSprintIssue)
+      .leftJoin(sprints, eq(sprints.id, sprintIssues.sprintId))
       .where(
         and(
           eq(issues.projectId, projectId),
@@ -99,6 +108,7 @@ export class IssuesRepository {
           query.label ? this.hasLabel(query.label) : undefined,
           matchesAssignee(query.assignee),
           matchesDueDate(query.due),
+          query.sprint ? eq(sprints.status, query.sprint) : undefined,
         ),
       )
       .orderBy(asc(issues.status), asc(issues.position), asc(issues.id));
@@ -168,6 +178,31 @@ export class IssuesRepository {
           eq(issues.status, status),
           isNull(issues.deletedAt),
           exceptIssueId ? ne(issues.id, exceptIssueId) : undefined,
+        ),
+      )
+      .orderBy(asc(issues.position), asc(issues.id));
+  }
+
+  /**
+   * Dari ID yang diberikan, hanya issue Backlog milik proyek ini yang belum
+   * dijadwalkan ke sprint mana pun.
+   */
+  async listPlannable(
+    projectId: string,
+    issueIds: string[],
+    executor: DatabaseExecutor,
+  ): Promise<{ id: string; status: IssueStatus; version: number }[]> {
+    return executor
+      .select({ id: issues.id, status: issues.status, version: issues.version })
+      .from(issues)
+      .leftJoin(sprintIssues, isOpenSprintIssue)
+      .where(
+        and(
+          eq(issues.projectId, projectId),
+          inArray(issues.id, issueIds),
+          eq(issues.status, 'backlog'),
+          isNull(issues.deletedAt),
+          isNull(sprintIssues.issueId),
         ),
       )
       .orderBy(asc(issues.position), asc(issues.id));
@@ -276,6 +311,7 @@ export class IssuesRepository {
         id: issueTransitions.id,
         fromStatus: issueTransitions.fromStatus,
         toStatus: issueTransitions.toStatus,
+        source: issueTransitions.source,
         reason: issueTransitions.reason,
         actor: { id: users.id, name: users.name },
         createdAt: issueTransitions.createdAt,
@@ -330,7 +366,9 @@ export class IssuesRepository {
       .from(issues)
       .innerJoin(projects, eq(projects.id, issues.projectId))
       .innerJoin(creators, eq(creators.id, issues.creatorId))
-      .leftJoin(assignees, eq(assignees.id, issues.assigneeId));
+      .leftJoin(assignees, eq(assignees.id, issues.assigneeId))
+      .leftJoin(sprintIssues, isOpenSprintIssue)
+      .leftJoin(sprints, eq(sprints.id, sprintIssues.sprintId));
   }
 
   private hasLabel(name: string) {

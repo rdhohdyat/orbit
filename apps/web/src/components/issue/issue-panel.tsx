@@ -89,7 +89,10 @@ function IssueDetail({ issue }: { issue: Issue }) {
             </MoveMenu>
           )}
         </div>
-        <p className="text-sm text-muted-foreground">Dibuat oleh {issue.creator.name}</p>
+        <p className="text-sm text-muted-foreground">
+          Dibuat oleh {issue.creator.name}
+          {issue.sprint && ` · Sprint ${issue.sprint.name}`}
+        </p>
       </div>
       {/* fieldset menonaktifkan semua isian sekaligus. */}
       <fieldset disabled={isReadOnly}>

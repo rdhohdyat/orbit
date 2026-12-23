@@ -35,6 +35,12 @@ export class IssueMovesService {
         throw versionConflictError();
       }
       assertMoveAllowed(issue.status, toStatus, reason);
+      if (issue.status !== toStatus && issue.sprint?.status === 'planned') {
+        throw new AppError(409, {
+          code: 'ISSUE_IN_PLANNED_SPRINT',
+          message: 'Issue ini menunggu sprint dimulai, jadi belum bisa dipindahkan.',
+        });
+      }
 
       const column = await this.issuesRepository.listColumn(projectId, toStatus, issueId, tx);
       const placement = placeCard(column, input);

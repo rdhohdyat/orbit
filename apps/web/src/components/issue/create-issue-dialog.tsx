@@ -20,11 +20,13 @@ import { useZodForm } from '@/lib/use-zod-form';
 
 interface CreateIssueDialogProps {
   status: CreateIssueInput['status'];
+  /** Jika diisi, issue langsung masuk sprint ini. */
+  sprintId?: string | null;
   /** Tombol pembuka dialog. */
   children: ReactNode;
 }
 
-export function CreateIssueDialog({ status, children }: CreateIssueDialogProps) {
+export function CreateIssueDialog({ status, sprintId = null, children }: CreateIssueDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -33,24 +35,27 @@ export function CreateIssueDialog({ status, children }: CreateIssueDialogProps) 
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Buat issue</DialogTitle>
-          <DialogDescription>Issue masuk ke {ISSUE_STATUS_LABELS[status]}.</DialogDescription>
+          <DialogDescription>
+            Issue masuk ke {ISSUE_STATUS_LABELS[status]}
+            {sprintId && ' dan dicatat sebagai tambahan sprint'}.
+          </DialogDescription>
         </DialogHeader>
-        <CreateIssueForm status={status} onCreated={() => setIsOpen(false)} />
+        <CreateIssueForm status={status} sprintId={sprintId} onCreated={() => setIsOpen(false)} />
       </DialogContent>
     </Dialog>
   );
 }
 
-function CreateIssueForm({
-  status,
-  onCreated,
-}: {
+interface CreateIssueFormProps {
   status: CreateIssueInput['status'];
+  sprintId: string | null;
   onCreated: () => void;
-}) {
+}
+
+function CreateIssueForm({ status, sprintId, onCreated }: CreateIssueFormProps) {
   const create = useCreateIssue();
   const { errors, formProps } = useZodForm(issueFormSchema, (values) =>
-    create.mutate({ ...values, status }, { onSuccess: onCreated }),
+    create.mutate({ ...values, status, sprintId }, { onSuccess: onCreated }),
   );
 
   return (

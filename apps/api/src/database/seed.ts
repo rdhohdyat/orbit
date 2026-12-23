@@ -1,5 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import type { IssuePriority, IssueStatus, IssueType, WorkspaceRole } from '@orbit/contracts';
+import type {
+  IssuePriority,
+  IssueStatus,
+  IssueType,
+  SprintStatus,
+  WorkspaceRole,
+} from '@orbit/contracts';
 import { inArray } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { loadEnvFile } from '../config/load-env-file.js';
@@ -10,6 +16,8 @@ import {
   labels,
   projectMembers,
   projects,
+  sprintIssues,
+  sprints,
   users,
   workspaceMembers,
   workspaces,
@@ -106,7 +114,73 @@ const TOKO_ONLINE_ISSUES: DemoIssue[] = [
     priority: 'medium',
     label: 'Backend',
   },
+  {
+    type: 'feature',
+    title: 'Halaman katalog produk',
+    status: 'done',
+    priority: 'high',
+    label: 'Frontend',
+    assignee: 'sari@orbit.test',
+  },
+  {
+    type: 'feature',
+    title: 'Pencarian produk',
+    status: 'done',
+    priority: 'medium',
+    label: 'Backend',
+    assignee: 'budi@orbit.test',
+  },
 ];
+
+interface DemoSprint {
+  name: string;
+  goal: string;
+  status: SprintStatus;
+  /** Jarak dari hari ini, agar sprint demo selalu terlihat sedang berjalan. */
+  startDay: number;
+  endDay: number;
+  /** Nomor issue di TOKO_ONLINE_ISSUES. */
+  initial: number[];
+  added: number[];
+}
+
+const TOKO_ONLINE_SPRINTS: DemoSprint[] = [
+  {
+    name: 'Katalog awal',
+    goal: 'Pembeli bisa menemukan produk.',
+    status: 'closed',
+    startDay: -19,
+    endDay: -6,
+    initial: [8, 9, 10],
+    added: [],
+  },
+  {
+    name: 'Checkout stabil',
+    goal: 'Pembeli bisa membayar tanpa kendala.',
+    status: 'active',
+    startDay: -5,
+    endDay: 8,
+    initial: [1, 2, 3, 4, 5],
+    added: [6],
+  },
+  {
+    name: 'Nyaman di ponsel',
+    goal: 'Belanja lewat ponsel terasa mudah.',
+    status: 'planned',
+    startDay: 9,
+    endDay: 22,
+    initial: [7],
+    added: [],
+  },
+];
+
+function daysFromToday(days: number): Date {
+  return new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+}
+
+function toDateOnly(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
 
 function getLocalDatabaseUrl(): string {
   const url = process.env.DATABASE_URL;
@@ -204,8 +278,10 @@ async function seed(): Promise<void> {
         await tx.insert(labels).values({ id, projectId: TOKO_ONLINE, name });
         labelIds.set(name, id);
       }
+      const issueIds: string[] = [];
       for (const [index, { label, assignee, ...fields }] of TOKO_ONLINE_ISSUES.entries()) {
         const issueId = randomUUID();
+        issueIds.push(issueId);
         await tx.insert(issues).values({
           ...fields,
           id: issueId,
@@ -218,6 +294,42 @@ async function seed(): Promise<void> {
         const labelId = labelIds.get(label);
         if (labelId) {
           await tx.insert(issueLabels).values({ issueId, labelId, projectId: TOKO_ONLINE });
+        }
+      }
+
+      for (const { name, goal, status, startDay, endDay, initial, added } of TOKO_ONLINE_SPRINTS) {
+        const sprintId = randomUUID();
+        const closedAt = status === 'closed' ? daysFromToday(endDay) : null;
+        await tx.insert(sprints).values({
+          id: sprintId,
+          projectId: TOKO_ONLINE,
+          name,
+          goal,
+          status,
+          startDate: toDateOnly(daysFromToday(startDay)),
+          endDate: toDateOnly(daysFromToday(endDay)),
+          startedAt: status === 'planned' ? null : daysFromToday(startDay),
+          closedAt,
+        });
+        for (const number of [...initial, ...added]) {
+          const issue = TOKO_ONLINE_ISSUES[number - 1];
+          const issueId = issueIds[number - 1];
+          if (!issue || !issueId) {
+            throw new Error(`Issue demo nomor ${number} tidak ada`);
+          }
+          await tx.insert(sprintIssues).values({
+            sprintId,
+            issueId,
+            projectId: TOKO_ONLINE,
+            scope: added.includes(number) ? 'added' : 'initial',
+            // Hasil akhir hanya ada setelah sprint ditutup.
+            ...(closedAt && {
+              releasedAt: closedAt,
+              finalStatus: issue.status === 'done' ? 'done' : 'in_progress',
+              issueCodeSnapshot: `TOK-${number}`,
+              issueTitleSnapshot: issue.title,
+            }),
+          });
         }
       }
     });

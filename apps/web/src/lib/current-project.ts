@@ -20,3 +20,9 @@ export function useCurrentProject(): CurrentProject {
   }
   return current;
 }
+
+/** Alamat halaman di dalam proyek yang sedang dibuka. */
+export function useProjectHref(page: string): string {
+  const { workspace, project } = useCurrentProject();
+  return `/w/${workspace.id}/p/${project.id}/${page}`;
+}

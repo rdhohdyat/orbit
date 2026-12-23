@@ -17,6 +17,11 @@ interface Placement {
 const STEP = 1000;
 const MIN_GAP = 0.001;
 
+/** Posisi untuk kartu yang ditaruh paling bawah. */
+export function bottomPosition(column: PositionedCard[]): number {
+  return (column.at(-1)?.position ?? 0) + STEP;
+}
+
 /**
  * Menghitung posisi kartu di antara tetangganya, supaya kartu lain tidak perlu
  * diubah. `column` berisi kartu lain di kolom tujuan, dari atas ke bawah.
@@ -37,7 +42,7 @@ export function placeCard(column: PositionedCard[], neighbors: Neighbors): Place
     return { position: Number(below) - STEP, renumbered: [] };
   }
   if (below === undefined) {
-    return { position: above + STEP, renumbered: [] };
+    return { position: bottomPosition(column), renumbered: [] };
   }
   if (below - above >= MIN_GAP) {
     return { position: (above + below) / 2, renumbered: [] };

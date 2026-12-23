@@ -16,7 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { useMoveIssue } from '@/lib/issues';
+import { useIsMovingIssue, useMoveIssue } from '@/lib/issues';
 import type { IssueMove } from '@/lib/issues';
 import { ISSUE_STATUS_LABELS } from '@/lib/labels';
 import { useZodForm } from '@/lib/use-zod-form';
@@ -40,6 +40,7 @@ export function useIssueMoves(): IssueMoves {
 /** Satu jalur untuk semua cara memindahkan kartu: digeser, lewat menu, dan dari panel. */
 export function IssueMovesProvider({ children }: { children: ReactNode }) {
   const move = useMoveIssue();
+  const isMoving = useIsMovingIssue();
   const [needsReason, setNeedsReason] = useState<IssueMove | null>(null);
 
   function save(next: IssueMove) {
@@ -62,7 +63,7 @@ export function IssueMovesProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <IssueMovesContext value={{ requestMove, isMoving: move.isPending }}>
+    <IssueMovesContext value={{ requestMove, isMoving }}>
       {children}
       {needsReason && (
         <ReasonDialog

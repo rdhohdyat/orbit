@@ -11,6 +11,7 @@ import { MembersModule } from './modules/members/members.module.js';
 import { ProjectsModule } from './modules/projects/projects.module.js';
 import { SessionGuard } from './modules/sessions/session.guard.js';
 import { SessionsModule } from './modules/sessions/sessions.module.js';
+import { SprintsModule } from './modules/sprints/sprints.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { WorkspacesModule } from './modules/workspaces/workspaces.module.js';
 
@@ -27,6 +28,7 @@ import { WorkspacesModule } from './modules/workspaces/workspaces.module.js';
     InvitationsModule,
     ProjectsModule,
     IssuesModule,
+    SprintsModule,
   ],
   providers: [
     // Berlaku untuk semua rute dan dijalankan sesuai urutan ini.

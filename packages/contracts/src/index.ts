@@ -7,4 +7,5 @@ export * from './issue-transitions.js';
 export * from './member.js';
 export * from './permissions.js';
 export * from './project.js';
+export * from './sprint.js';
 export * from './workspace.js';

@@ -39,6 +39,31 @@ test('issue dibuat di Backlog lalu dipindahkan sampai Done', async ({ page }) =>
   await expect(column(page, 'Done')).toContainText('Halaman masuk');
 });
 
+test('pindah halaman saat kartu masih disimpan tidak membuat perpindahan berikutnya gagal', async ({
+  page,
+}) => {
+  await signInAsDemo(page, 'rani@orbit.test');
+  const project = await createProjectWithIssues(page, [{ title: 'Kartu', status: 'backlog' }]);
+  await page.goto(`${project}/backlog`);
+  await expect(page.getByRole('row').filter({ hasText: 'UJI-1' })).toBeVisible();
+
+  // Daftar issue ikut diperlambat, agar Board menampilkan data sementara dulu.
+  await page.route(/\/move$|\/issues\?/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await route.continue();
+  });
+  await page.getByRole('button', { name: 'Pindahkan UJI-1' }).click();
+  await page.getByRole('menuitem', { name: 'Todo' }).click();
+  await page.getByRole('link', { name: 'Board', exact: true }).click();
+  await expect(column(page, 'Todo')).toContainText('Kartu');
+
+  await page.getByRole('button', { name: 'Pindahkan UJI-1' }).click();
+  await page.getByRole('menuitem', { name: 'In Progress' }).click();
+  await expect(page.getByRole('button', { name: 'Pindahkan UJI-1' })).toBeEnabled();
+  await expect(column(page, 'In Progress')).toContainText('Kartu');
+  await expect(page.getByRole('alert').filter({ hasText: 'diubah orang lain' })).toHaveCount(0);
+});
+
 test('U-08: kartu yang digeser di antara dua kartu tetap di tempatnya', async ({ page }) => {
   await signInAsDemo(page, 'rani@orbit.test');
   const project = await createProjectWithIssues(page, [

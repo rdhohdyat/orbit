@@ -2,7 +2,7 @@
 
 Aplikasi untuk mengelola issue dan sprint tim software, dengan aktivitas GitHub yang terhubung ke papan Kanban. Kebutuhan lengkapnya ada di [ORBIT.md](ORBIT.md).
 
-**Status:** Sprint 2 sedang dikerjakan. Yang sudah tersedia: akun, workspace, undangan tim, izin per peran, proyek, issue, dan papan Kanban. Berikutnya sprint, laporan, dan dashboard.
+**Status:** Sprint 2 sedang dikerjakan. Yang sudah tersedia: akun, workspace, undangan tim, izin per peran, proyek, issue, papan Kanban, sprint, dan laporan. Berikutnya dashboard.
 
 ## Menjalankan dari nol
 

@@ -26,7 +26,11 @@ export const issueStatus = pgEnum('issue_status', [
   'review',
   'done',
 ]);
-export const transitionSource = pgEnum('issue_transition_source', ['manual']);
+export const transitionSource = pgEnum('issue_transition_source', [
+  'manual',
+  'sprint_start',
+  'sprint_close',
+]);
 
 export const issues = pgTable(
   'issues',
