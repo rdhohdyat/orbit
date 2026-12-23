@@ -50,6 +50,8 @@ interface DemoIssue {
   priority: IssuePriority;
   label: string;
   assignee?: Email;
+  /** Jarak dari hari ini. Angka negatif berarti terlambat. */
+  dueDay?: number;
 }
 
 const TOKO_ONLINE_ISSUES: DemoIssue[] = [
@@ -64,6 +66,7 @@ const TOKO_ONLINE_ISSUES: DemoIssue[] = [
   {
     type: 'bug',
     title: 'Tombol bayar tetap aktif setelah diklik',
+    dueDay: 2,
     status: 'review',
     priority: 'urgent',
     label: 'Frontend',
@@ -80,6 +83,7 @@ const TOKO_ONLINE_ISSUES: DemoIssue[] = [
   {
     type: 'feature',
     title: 'Validasi stok sebelum checkout',
+    dueDay: -2,
     status: 'in_progress',
     priority: 'high',
     label: 'Backend',
@@ -88,6 +92,7 @@ const TOKO_ONLINE_ISSUES: DemoIssue[] = [
   {
     type: 'feature',
     title: 'Tambah pilihan metode pembayaran',
+    dueDay: 5,
     status: 'todo',
     priority: 'high',
     label: 'Frontend',
@@ -279,7 +284,7 @@ async function seed(): Promise<void> {
         labelIds.set(name, id);
       }
       const issueIds: string[] = [];
-      for (const [index, { label, assignee, ...fields }] of TOKO_ONLINE_ISSUES.entries()) {
+      for (const [index, { label, assignee, dueDay, ...fields }] of TOKO_ONLINE_ISSUES.entries()) {
         const issueId = randomUUID();
         issueIds.push(issueId);
         await tx.insert(issues).values({
@@ -290,6 +295,7 @@ async function seed(): Promise<void> {
           position: (index + 1) * 1000,
           creatorId: idOf('dimas@orbit.test'),
           assigneeId: assignee ? idOf(assignee) : null,
+          dueDate: dueDay === undefined ? null : toDateOnly(daysFromToday(dueDay)),
         });
         const labelId = labelIds.get(label);
         if (labelId) {

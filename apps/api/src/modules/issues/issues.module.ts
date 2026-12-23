@@ -6,11 +6,12 @@ import { IssueSearchController } from './issue-search.controller.js';
 import { IssuesController } from './issues.controller.js';
 import { IssuesRepository } from './issues.repository.js';
 import { IssuesService } from './issues.service.js';
+import { MyIssuesController } from './my-issues.controller.js';
 import { SprintIssuesRepository } from './sprint-issues.repository.js';
 
 @Module({
   imports: [AccessModule, ProjectsModule],
-  controllers: [IssuesController, IssueSearchController],
+  controllers: [IssuesController, IssueSearchController, MyIssuesController],
   providers: [IssuesService, IssueMovesService, IssuesRepository, SprintIssuesRepository],
   exports: [IssuesRepository, SprintIssuesRepository],
 })

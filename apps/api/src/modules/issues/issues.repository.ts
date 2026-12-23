@@ -6,6 +6,8 @@ import type {
   IssueSummary,
   IssueTransition,
   ListIssuesQuery,
+  MyIssue,
+  MyIssuesView,
   Person,
 } from '@orbit/contracts';
 import { and, asc, desc, eq, exists, ilike, inArray, isNull, ne, or, sql } from 'drizzle-orm';
@@ -26,7 +28,10 @@ import {
   workspaceMembers,
   workspaces,
 } from '../../database/schema/index.js';
+import type { WorkspaceAccess } from '../access/access.service.js';
+import { isVisibleProject } from '../access/visible-projects.js';
 import type { PositionedCard } from './board-position.js';
+import { isOverdue, today } from './issue-due-date.js';
 
 type NewIssue = typeof issues.$inferInsert;
 type IssueChanges = Partial<Omit<NewIssue, 'id' | 'projectId' | 'number' | 'version'>>;
@@ -60,6 +65,16 @@ const summaryColumns = {
   )`,
   sprint: { id: sprints.id, name: sprints.name, status: openSprintStatus },
   version: issues.version,
+};
+
+const searchColumns = {
+  id: issues.id,
+  code,
+  title: issues.title,
+  type: issues.type,
+  status: issues.status,
+  projectId: projects.id,
+  projectName: projects.name,
 };
 
 const detailColumns = {
@@ -323,41 +338,46 @@ export class IssuesRepository {
     return rows.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() }));
   }
 
-  /** `onlyForMember` membatasi hasil ke proyek yang diikuti pengguna itu. */
-  async search(
-    workspaceId: string,
-    text: string,
-    onlyForMember?: string,
-  ): Promise<IssueSearchResult[]> {
-    const followedProjects = (userId: string) =>
-      this.db
-        .select({ id: projectMembers.projectId })
-        .from(projectMembers)
-        .where(eq(projectMembers.userId, userId));
-
+  async search(access: WorkspaceAccess, text: string): Promise<IssueSearchResult[]> {
     return this.db
-      .select({
-        id: issues.id,
-        code,
-        title: issues.title,
-        type: issues.type,
-        status: issues.status,
-        projectId: projects.id,
-        projectName: projects.name,
-      })
+      .select(searchColumns)
       .from(issues)
       .innerJoin(projects, eq(projects.id, issues.projectId))
       .where(
         and(
-          eq(projects.workspaceId, workspaceId),
+          isVisibleProject(this.db, access),
           ne(projects.status, 'archived'),
           isNull(issues.deletedAt),
           matchesText(text),
-          onlyForMember ? inArray(projects.id, followedProjects(onlyForMember)) : undefined,
         ),
       )
       .orderBy(desc(issues.updatedAt), asc(issues.id))
       .limit(SEARCH_LIMIT);
+  }
+
+  async listAssigned(access: WorkspaceAccess, view: MyIssuesView): Promise<MyIssue[]> {
+    return (
+      this.db
+        .select({ ...searchColumns, priority: issues.priority, dueDate: issues.dueDate })
+        .from(issues)
+        .innerJoin(projects, eq(projects.id, issues.projectId))
+        .where(
+          and(
+            isVisibleProject(this.db, access),
+            ne(projects.status, 'archived'),
+            isNull(issues.deletedAt),
+            eq(issues.assigneeId, access.userId),
+            view === 'done' ? eq(issues.status, 'done') : ne(issues.status, 'done'),
+          ),
+        )
+        // Tenggat terdekat di atas. PostgreSQL menaruh yang tanpa tenggat di akhir.
+        .orderBy(
+          ...(view === 'done'
+            ? [desc(issues.updatedAt)]
+            : [asc(issues.dueDate), desc(issues.priority)]),
+          asc(issues.id),
+        )
+    );
   }
 
   private selectDetail(executor: DatabaseExecutor) {
@@ -396,15 +416,11 @@ function matchesAssignee(assignee: ListIssuesQuery['assignee']) {
   return assignee === 'none' ? isNull(issues.assigneeId) : eq(issues.assigneeId, assignee);
 }
 
-/** "Hari ini" mengikuti zona waktu workspace. Issue yang selesai tidak dihitung. */
 function matchesDueDate(due: ListIssuesQuery['due']) {
   if (!due) {
     return undefined;
   }
-  const today = sql`(now() at time zone ${workspaces.timezone})::date`;
-  const inRange =
-    due === 'overdue'
-      ? sql`${issues.dueDate} < ${today}`
-      : sql`${issues.dueDate} between ${today} and ${today} + 7`;
-  return and(ne(issues.status, 'done'), inRange);
+  return due === 'overdue'
+    ? isOverdue
+    : and(ne(issues.status, 'done'), sql`${issues.dueDate} between ${today} and ${today} + 7`);
 }

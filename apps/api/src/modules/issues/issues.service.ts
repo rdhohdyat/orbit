@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { canDeleteIssue, canManageSprints, canSeeAllProjects } from '@orbit/contracts';
+import { canDeleteIssue, canManageSprints } from '@orbit/contracts';
 import type {
   CreateIssueInput,
   Issue,
@@ -7,6 +7,8 @@ import type {
   IssueSummary,
   IssueTransition,
   ListIssuesQuery,
+  MyIssue,
+  MyIssuesView,
   Person,
   UpdateIssueInput,
 } from '@orbit/contracts';
@@ -113,11 +115,13 @@ export class IssuesService {
   /** Mencari di semua proyek workspace yang boleh dilihat pengguna. */
   async search(userId: string, workspaceId: string, text: string): Promise<IssueSearchResult[]> {
     const access = await this.accessService.requireWorkspace(userId, workspaceId);
-    return this.issuesRepository.search(
-      workspaceId,
-      text,
-      canSeeAllProjects(access.role) ? undefined : userId,
-    );
+    return this.issuesRepository.search(access, text);
+  }
+
+  /** Issue yang ditugaskan kepada pengguna di semua proyek yang boleh ia lihat. */
+  async listMine(userId: string, workspaceId: string, view: MyIssuesView): Promise<MyIssue[]> {
+    const access = await this.accessService.requireWorkspace(userId, workspaceId);
+    return this.issuesRepository.listAssigned(access, view);
   }
 
   private async addToActiveSprint(

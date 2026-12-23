@@ -135,3 +135,13 @@ export const issueSearchResultSchema = issueSummarySchema
   .pick({ id: true, code: true, title: true, type: true, status: true })
   .extend({ projectId: z.uuid(), projectName: z.string() });
 export type IssueSearchResult = z.infer<typeof issueSearchResultSchema>;
+
+export const myIssuesQuerySchema = z.object({ view: z.enum(['open', 'done']).default('open') });
+export type MyIssuesView = z.infer<typeof myIssuesQuerySchema>['view'];
+
+/** Issue yang ditugaskan kepada pengguna, dari semua proyek yang boleh ia lihat. */
+export const myIssueSchema = issueSearchResultSchema.extend({
+  priority: issuePrioritySchema,
+  dueDate: z.iso.date().nullable(),
+});
+export type MyIssue = z.infer<typeof myIssueSchema>;
