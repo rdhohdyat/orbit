@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useCurrentWorkspace } from '@/components/workspace/workspace-shell';
+import { useCurrentWorkspace } from '@/lib/current-workspace';
 import { ROLE_LABELS } from '@/lib/labels';
 import { useWorkspaces } from '@/lib/workspaces';
 

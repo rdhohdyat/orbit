@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { OrbitLogo } from '@/components/orbit-logo';
 import { UserMenu } from '@/components/workspace/user-menu';
-import { useCurrentWorkspace } from '@/components/workspace/workspace-shell';
+import { useCurrentWorkspace } from '@/lib/current-workspace';
 import { WorkspaceSwitcher } from '@/components/workspace/workspace-switcher';
 import { DEFAULT_PROJECTS_QUERY, useProjects } from '@/lib/projects';
 import { cn } from '@/lib/utils';
@@ -44,6 +44,7 @@ export function Sidebar() {
                   href={`${base}/p/${project.id}`}
                   icon={FolderKanban}
                   label={project.name}
+                  includesChildren
                 />
               ))}
             </ul>
@@ -55,8 +56,17 @@ export function Sidebar() {
   );
 }
 
-function NavItem({ href, icon: Icon, label }: { href: string; icon: LucideIcon; label: string }) {
-  const isActive = usePathname() === href;
+interface NavItemProps {
+  href: string;
+  icon: LucideIcon;
+  label: string;
+  /** Tetap ditandai aktif saat halaman di bawahnya dibuka. */
+  includesChildren?: boolean;
+}
+
+function NavItem({ href, icon: Icon, label, includesChildren = false }: NavItemProps) {
+  const pathname = usePathname();
+  const isActive = pathname === href || (includesChildren && pathname.startsWith(`${href}/`));
 
   return (
     <li>

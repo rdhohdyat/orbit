@@ -7,7 +7,7 @@ import { FormError, FormSuccess } from '@/components/form-message';
 import { Button } from '@/components/ui/button';
 import { NativeSelectOption } from '@/components/ui/native-select';
 import { WorkspacePage } from '@/components/workspace/workspace-page';
-import { useCurrentWorkspace } from '@/components/workspace/workspace-shell';
+import { useCurrentWorkspace } from '@/lib/current-workspace';
 import { useZodForm } from '@/lib/use-zod-form';
 import { useUpdateWorkspace } from '@/lib/workspaces';
 

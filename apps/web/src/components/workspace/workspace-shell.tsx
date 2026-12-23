@@ -1,23 +1,11 @@
 'use client';
 
-import type { Workspace } from '@orbit/contracts';
-import { createContext, useContext } from 'react';
 import type { ReactNode } from 'react';
 import { QueryState, isAccessLost } from '@/components/query-state';
 import { TextLink } from '@/components/text-link';
 import { Sidebar } from '@/components/workspace/sidebar';
+import { WorkspaceContext } from '@/lib/current-workspace';
 import { useWorkspace } from '@/lib/workspaces';
-
-const WorkspaceContext = createContext<Workspace | null>(null);
-
-/** Workspace yang sedang dibuka, termasuk peran pengguna di dalamnya. */
-export function useCurrentWorkspace(): Workspace {
-  const workspace = useContext(WorkspaceContext);
-  if (!workspace) {
-    throw new Error('useCurrentWorkspace harus dipakai di dalam WorkspaceShell');
-  }
-  return workspace;
-}
 
 /** Kerangka semua halaman workspace: sidebar di kiri dan isi halaman di kanan. */
 export function WorkspaceShell({

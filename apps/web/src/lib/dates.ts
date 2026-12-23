@@ -1,0 +1,21 @@
+/** Tanggal tanpa jam dibaca sebagai UTC agar tidak bergeser sehari. */
+export function formatDate(date: string): string {
+  return new Intl.DateTimeFormat('id', { dateStyle: 'medium', timeZone: 'UTC' }).format(
+    new Date(date),
+  );
+}
+
+export function formatDateTime(dateTime: string, timezone: string): string {
+  return new Intl.DateTimeFormat('id', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: timezone,
+  }).format(new Date(dateTime));
+}
+
+/** "Hari ini" mengikuti zona waktu workspace, sama seperti di API. */
+export function isPastDate(date: string, timezone: string): boolean {
+  // Format en-CA menghasilkan 2026-12-31, sehingga bisa dibandingkan sebagai teks.
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(new Date());
+  return date < today;
+}

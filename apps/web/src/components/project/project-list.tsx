@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { WorkspacePage } from '@/components/workspace/workspace-page';
-import { useCurrentWorkspace } from '@/components/workspace/workspace-shell';
+import { useCurrentWorkspace } from '@/lib/current-workspace';
 import { PROJECT_STATUS_LABELS } from '@/lib/labels';
 import { DEFAULT_PROJECTS_QUERY, useProjects } from '@/lib/projects';
 
