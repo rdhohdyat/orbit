@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
-import { AccountSettings } from '@/components/account/account-settings';
+import { WorkspaceList } from '@/components/workspace/workspace-list';
 
-export const metadata: Metadata = { title: 'Akun · Orbit' };
+export const metadata: Metadata = { title: 'Workspace · Orbit' };
 
-// Sementara menampilkan akun. Daftar workspace menggantikannya di tahap berikutnya.
 export default function HomePage() {
-  return <AccountSettings />;
+  return <WorkspaceList />;
 }
