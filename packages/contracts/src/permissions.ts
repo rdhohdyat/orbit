@@ -25,6 +25,10 @@ export function canManageProjects(role: WorkspaceRole): boolean {
   return isManager(role);
 }
 
+export function canManageSprints(role: WorkspaceRole): boolean {
+  return isManager(role);
+}
+
 /** Member hanya melihat proyek yang diikuti. */
 export function canSeeAllProjects(role: WorkspaceRole): boolean {
   return isManager(role);

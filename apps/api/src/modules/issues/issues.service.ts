@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { canDeleteIssue, canSeeAllProjects } from '@orbit/contracts';
+import { canDeleteIssue, canManageSprints, canSeeAllProjects } from '@orbit/contracts';
 import type {
   CreateIssueInput,
   Issue,
@@ -16,9 +16,10 @@ import type { Database, DatabaseExecutor } from '../../database/database.module.
 import { AccessService, assertAllowed } from '../access/access.service.js';
 import type { ProjectAccess } from '../access/access.service.js';
 import { ProjectsRepository } from '../projects/projects.repository.js';
-import { placeCard } from './board-position.js';
-import { issueNotFoundError, versionConflictError } from './issue-errors.js';
+import { bottomPosition } from './board-position.js';
+import { issueNotFoundError, sprintNotActiveError, versionConflictError } from './issue-errors.js';
 import { IssuesRepository } from './issues.repository.js';
+import { SprintIssuesRepository } from './sprint-issues.repository.js';
 
 @Injectable()
 export class IssuesService {
@@ -27,11 +28,14 @@ export class IssuesService {
     private readonly accessService: AccessService,
     private readonly projectsRepository: ProjectsRepository,
     private readonly issuesRepository: IssuesRepository,
+    private readonly sprintIssuesRepository: SprintIssuesRepository,
   ) {}
 
   async create(access: ProjectAccess, input: CreateIssueInput): Promise<Issue> {
-    const { projectId, userId } = access;
-    const { labels, ...fields } = input;
+    const { projectId, userId, role } = access;
+    const { labels, sprintId, ...fields } = input;
+    // Menambah issue ke sprint aktif mengubah cakupan yang sudah disepakati.
+    assertAllowed(sprintId === null || canManageSprints(role));
 
     return this.db.transaction(async (tx) => {
       // Mengambil nomor sekaligus mengunci proyek sampai transaksi selesai.
@@ -39,16 +43,15 @@ export class IssuesService {
       await this.assertAssignable(access, input.assigneeId, tx);
 
       const column = await this.issuesRepository.listColumn(projectId, input.status, null, tx);
-      const position = placeCard(column, { beforeIssueId: null, afterIssueId: null })?.position;
-      if (position === undefined) {
-        throw new Error('Kartu baru selalu bisa ditaruh paling bawah');
-      }
 
       const issueId = await this.issuesRepository.create(
-        { ...fields, projectId, number, position, creatorId: userId },
+        { ...fields, projectId, number, position: bottomPosition(column), creatorId: userId },
         tx,
       );
       await this.issuesRepository.setLabels(projectId, issueId, labels, tx);
+      if (sprintId !== null) {
+        await this.addToActiveSprint(projectId, sprintId, issueId, tx);
+      }
       return this.requireIssue(projectId, issueId, tx);
     });
   }
@@ -89,6 +92,7 @@ export class IssuesService {
       await this.projectsRepository.lockActive(projectId, tx);
       const issue = await this.requireIssue(projectId, issueId, tx);
       assertAllowed(canDeleteIssue(role, issue.creator.id === userId));
+      await this.sprintIssuesRepository.removeFromOpenSprint(issueId, tx);
       await this.issuesRepository.softDelete(projectId, issueId, tx);
     });
   }
@@ -113,6 +117,22 @@ export class IssuesService {
       workspaceId,
       text,
       canSeeAllProjects(access.role) ? undefined : userId,
+    );
+  }
+
+  private async addToActiveSprint(
+    projectId: string,
+    sprintId: string,
+    issueId: string,
+    executor: DatabaseExecutor,
+  ): Promise<void> {
+    const activeId = await this.sprintIssuesRepository.findActiveSprintId(projectId, executor);
+    if (activeId !== sprintId) {
+      throw sprintNotActiveError();
+    }
+    await this.sprintIssuesRepository.add(
+      { projectId, sprintId, issueIds: [issueId], scope: 'added' },
+      executor,
     );
   }
 
