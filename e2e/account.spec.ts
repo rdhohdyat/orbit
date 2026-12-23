@@ -1,15 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
 import { getEmailedLink } from './mailpit.js';
-
-/**
- * Menunggu halaman tujuan setelah tautan diklik. Tanpa ini, tes bisa mengisi
- * kolom dengan nama yang sama di halaman sebelumnya.
- */
-async function expectHeading(page: Page, name: string): Promise<void> {
-  await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
-}
+import { expectHeading } from './page-helpers.js';
 
 test('pengguna bisa mendaftar, masuk, reset password, dan keluar', async ({ page, request }) => {
   const email = `${randomUUID()}@contoh.id`;
@@ -33,6 +25,8 @@ test('pengguna bisa mendaftar, masuk, reset password, dan keluar', async ({ page
     await page.getByLabel('Email').fill(email);
     await page.getByLabel('Password').fill('password-lama');
     await page.getByRole('button', { name: 'Masuk' }).click();
+    await expectHeading(page, 'Workspace Anda');
+    await page.getByRole('link', { name: 'Akun' }).click();
     await expectHeading(page, 'Akun');
     await expect(page.getByLabel('Nama')).toHaveValue('Budi');
   });
@@ -59,7 +53,7 @@ test('pengguna bisa mendaftar, masuk, reset password, dan keluar', async ({ page
     await page.getByLabel('Email').fill(email);
     await page.getByLabel('Password').fill('password-baru');
     await page.getByRole('button', { name: 'Masuk' }).click();
-    await expectHeading(page, 'Akun');
+    await expectHeading(page, 'Workspace Anda');
   });
 });
 

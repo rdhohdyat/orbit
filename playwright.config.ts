@@ -21,7 +21,7 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     {
-      command: 'pnpm db:migrate && pnpm --filter @orbit/api start',
+      command: 'pnpm db:migrate && pnpm db:seed && pnpm --filter @orbit/api start',
       url: 'http://localhost:4000/api/health',
       env: { DATABASE_URL: testDatabaseUrl, API_PORT: '4000' },
     },
