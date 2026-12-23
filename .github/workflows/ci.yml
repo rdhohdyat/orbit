@@ -31,6 +31,11 @@ jobs:
           --health-interval 3s
           --health-timeout 3s
           --health-retries 20
+      mailpit:
+        image: axllent/mailpit
+        ports:
+          - 1025:1025
+          - 8025:8025
 
     env:
       DATABASE_URL: postgres://orbit:orbit@localhost:5432/orbit_test
