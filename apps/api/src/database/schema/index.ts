@@ -1,3 +1,5 @@
 export * from './account-tokens.js';
+export * from './projects.js';
 export * from './sessions.js';
 export * from './users.js';
+export * from './workspaces.js';

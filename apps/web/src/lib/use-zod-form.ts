@@ -31,11 +31,11 @@ export function useZodForm<T>(schema: ZodType<T>, onValid: (values: T) => void) 
     setErrors(nextErrors);
 
     // Fokus ke isian pertama yang salah agar mudah diperbaiki.
-    const invalidInput = [...form.elements].find(
-      (element) => element instanceof HTMLInputElement && element.name in nextErrors,
+    const invalidControl = [...form.elements].find(
+      (element) => isFormControl(element) && element.name in nextErrors,
     );
-    if (invalidInput instanceof HTMLInputElement) {
-      invalidInput.focus();
+    if (invalidControl instanceof HTMLElement) {
+      invalidControl.focus();
     }
   }
 
@@ -49,4 +49,14 @@ export function useZodForm<T>(schema: ZodType<T>, onValid: (values: T) => void) 
       method: 'post',
     } as const,
   };
+}
+
+function isFormControl(
+  element: Element,
+): element is HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement {
+  return (
+    element instanceof HTMLInputElement ||
+    element instanceof HTMLSelectElement ||
+    element instanceof HTMLTextAreaElement
+  );
 }

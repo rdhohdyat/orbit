@@ -11,8 +11,6 @@ export function useCurrentUser() {
   return useQuery({
     queryKey: CURRENT_USER_KEY,
     queryFn: () => apiGet('/api/me', currentUserSchema),
-    // Belum masuk bukan gangguan sementara, jadi tidak perlu dicoba ulang.
-    retry: (count, error) => !isUnauthenticated(error) && count < 2,
   });
 }
 
