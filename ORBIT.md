@@ -341,7 +341,7 @@ Browser → Next.js → NestJS REST API → Modul issue ←───────
 | GitHub (rilis 3 dan 4) | GitHub App, REST API, webhook HTTPS dan pemroses latar belakang |
 | Penyimpanan | PostgreSQL dan Drizzle ORM versi stabil (0.45 per Desember 2026), bukan 1.0 beta |
 | Antrean | pg-boss, yang menyimpan pekerjaan di PostgreSQL |
-| Pengujian | Jest untuk logika dan integrasi, Playwright untuk alur pengguna di browser |
+| Pengujian | Vitest untuk logika dan integrasi, Playwright untuk alur pengguna di browser |
 | Rilis | Docker dan GitHub Actions untuk pengujian serta deployment otomatis |
 | Fase lanjutan | WebSocket untuk pembaruan langsung, LLM API untuk AI. Tambahkan Redis hanya jika pengukuran menunjukkan kebutuhan cache |
 
