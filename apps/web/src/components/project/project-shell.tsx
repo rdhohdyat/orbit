@@ -21,7 +21,7 @@ export function ProjectShell({ projectId, children }: { projectId: string; child
   return (
     <WorkspacePage
       title={query.isError ? 'Proyek' : (query.data?.name ?? 'Proyek')}
-      parent={{ href: `/w/${workspace.id}`, label: 'Semua proyek' }}
+      parent={{ href: `/w/${workspace.id}/projects`, label: 'Semua proyek' }}
       isWide
     >
       <QueryState query={query}>

@@ -4,6 +4,7 @@ import type { SprintReport as Report } from '@orbit/contracts';
 import { StatusBadge } from '@/components/issue/issue-badges';
 import { QueryState } from '@/components/query-state';
 import { SprintStatusBadge } from '@/components/sprint/sprint-status-badge';
+import { Stat } from '@/components/stat';
 import { TextLink } from '@/components/text-link';
 import { useProjectHref } from '@/lib/current-project';
 import { formatDateRange } from '@/lib/dates';
@@ -84,14 +85,5 @@ function ReportContent({ report }: { report: Report }) {
         <p className="text-sm text-muted-foreground">Sprint ini tidak berisi issue.</p>
       )}
     </>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="flex flex-col-reverse rounded-xl border px-4 py-3">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="text-2xl font-semibold tracking-tight">{value}</dd>
-    </div>
   );
 }

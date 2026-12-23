@@ -1,7 +1,7 @@
 'use client';
 
 import { CalendarDays } from 'lucide-react';
-import { SprintProgress } from '@/components/sprint/sprint-progress';
+import { IssueProgress } from '@/components/issue/issue-progress';
 import { SprintStatusBadge } from '@/components/sprint/sprint-status-badge';
 import { formatDateRange } from '@/lib/dates';
 import { useActiveSprint } from '@/lib/sprints';
@@ -27,7 +27,7 @@ export function SprintBanner() {
           <CalendarDays aria-hidden className="size-4" />
           {formatDateRange(sprint.startDate, sprint.endDate)}
         </span>
-        <SprintProgress sprint={sprint} />
+        <IssueProgress issueCount={sprint.issueCount} doneCount={sprint.doneCount} />
       </div>
     </section>
   );

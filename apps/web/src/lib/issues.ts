@@ -19,6 +19,7 @@ import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/
 import { z } from 'zod';
 import { useCurrentProject } from './current-project';
 import { apiGet, apiSend, apiSendAndRead } from './api-client';
+import { overviewKey } from './dashboard';
 import { workspaceKey } from './workspaces';
 
 /** Alamat API dan kunci cache untuk proyek yang sedang dibuka. */
@@ -28,6 +29,18 @@ export function useProjectScope() {
     path: `/api/workspaces/${workspace.id}/projects/${project.id}`,
     key: [...workspaceKey(workspace.id), 'projects', project.id, 'issues'] as const,
   };
+}
+
+/** Memuat ulang data proyek ini beserta dashboard dan Issue saya. */
+export function useRefreshIssues() {
+  const { workspace } = useCurrentProject();
+  const { key } = useProjectScope();
+  const queryClient = useQueryClient();
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: key }),
+      queryClient.invalidateQueries({ queryKey: overviewKey(workspace.id) }),
+    ]);
 }
 
 export function useIssues(query: ListIssuesQuery) {
@@ -83,28 +96,30 @@ export function useIssueSearch(workspaceId: string, search: string) {
 }
 
 export function useCreateIssue() {
-  const { path, key } = useProjectScope();
-  const queryClient = useQueryClient();
+  const { path } = useProjectScope();
+  const refresh = useRefreshIssues();
   return useMutation({
     mutationFn: (input: CreateIssueInput) =>
       apiSendAndRead('POST', `${path}/issues`, input, issueSchema),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: key }),
+    onSuccess: refresh,
   });
 }
 
 export function useUpdateIssue(issue: Issue) {
   const { path, key } = useProjectScope();
   const queryClient = useQueryClient();
+  const refresh = useRefreshIssues();
   return useMutation({
     mutationFn: (input: UpdateIssueInput) =>
       apiSendAndRead('PUT', `${path}/issues/${issue.id}`, input, issueSchema),
     onSuccess: (saved) => queryClient.setQueryData([...key, 'detail', saved.number], saved),
     // Juga saat gagal, karena penyebabnya bisa perubahan dari orang lain.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
+    onSettled: refresh,
   });
 }
 
 export function useDeleteIssue(issue: Issue) {
+  const { workspace } = useCurrentProject();
   const { path, key } = useProjectScope();
   const queryClient = useQueryClient();
   return useMutation({
@@ -115,6 +130,7 @@ export function useDeleteIssue(issue: Issue) {
         queryKey: key,
         predicate: (query) => !query.queryKey.includes('detail'),
       });
+      void queryClient.invalidateQueries({ queryKey: overviewKey(workspace.id) });
     },
   });
 }
@@ -134,6 +150,7 @@ export interface IssueMove {
 export function useMoveIssue() {
   const { path, key } = useProjectScope();
   const queryClient = useQueryClient();
+  const refresh = useRefreshIssues();
   const lists = { queryKey: [...key, 'list'] };
 
   return useMutation({
@@ -161,7 +178,7 @@ export function useMoveIssue() {
       }
     },
     onSuccess: (moved) => queryClient.setQueryData([...key, 'detail', moved.number], moved),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
+    onSettled: refresh,
   });
 }
 

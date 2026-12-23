@@ -1,7 +1,7 @@
 'use client';
 
 import { canManageWorkspace } from '@orbit/contracts';
-import { FolderKanban, LayoutGrid, Settings, Users } from 'lucide-react';
+import { CircleUserRound, FolderKanban, Folders, LayoutGrid, Settings, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -9,12 +9,14 @@ import { OrbitLogo } from '@/components/orbit-logo';
 import { UserMenu } from '@/components/workspace/user-menu';
 import { useCurrentWorkspace } from '@/lib/current-workspace';
 import { WorkspaceSwitcher } from '@/components/workspace/workspace-switcher';
+import { useMyIssues } from '@/lib/dashboard';
 import { DEFAULT_PROJECTS_QUERY, useProjects } from '@/lib/projects';
 import { cn } from '@/lib/utils';
 
 export function Sidebar() {
   const workspace = useCurrentWorkspace();
   const projects = useProjects(workspace.id, DEFAULT_PROJECTS_QUERY);
+  const myIssues = useMyIssues('open');
   const base = `/w/${workspace.id}`;
 
   return (
@@ -28,7 +30,14 @@ export function Sidebar() {
         className="-mx-1 min-h-0 flex-1 space-y-6 overflow-y-auto px-1"
       >
         <ul className="space-y-1">
-          <NavItem href={base} icon={LayoutGrid} label="Semua proyek" />
+          <NavItem href={base} icon={LayoutGrid} label="Dashboard" />
+          <NavItem
+            href={`${base}/my-issues`}
+            icon={CircleUserRound}
+            label="Issue saya"
+            count={myIssues.data?.length}
+          />
+          <NavItem href={`${base}/projects`} icon={Folders} label="Semua proyek" />
           <NavItem href={`${base}/members`} icon={Users} label="Anggota" />
           {canManageWorkspace(workspace.role) && (
             <NavItem href={`${base}/settings`} icon={Settings} label="Pengaturan" />
@@ -60,11 +69,13 @@ interface NavItemProps {
   href: string;
   icon: LucideIcon;
   label: string;
+  /** Jumlah yang masih menunggu. Nol tidak ditampilkan. */
+  count?: number;
   /** Tetap ditandai aktif saat halaman di bawahnya dibuka. */
   includesChildren?: boolean;
 }
 
-function NavItem({ href, icon: Icon, label, includesChildren = false }: NavItemProps) {
+function NavItem({ href, icon: Icon, label, count = 0, includesChildren = false }: NavItemProps) {
   const pathname = usePathname();
   const isActive = pathname === href || (includesChildren && pathname.startsWith(`${href}/`));
 
@@ -80,6 +91,12 @@ function NavItem({ href, icon: Icon, label, includesChildren = false }: NavItemP
       >
         <Icon aria-hidden className="size-4 shrink-0" />
         <span className="truncate">{label}</span>
+        {count > 0 && (
+          <span className="ml-auto rounded-md bg-sidebar-accent px-1.5 text-xs leading-5">
+            {count}
+            <span className="sr-only"> belum selesai</span>
+          </span>
+        )}
       </Link>
     </li>
   );

@@ -2,10 +2,10 @@
 
 import { sprintReportSchema, sprintSchema } from '@orbit/contracts';
 import type { SprintInput } from '@orbit/contracts';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { apiGet, apiSend } from './api-client';
-import { useProjectScope } from './issues';
+import { useProjectScope, useRefreshIssues } from './issues';
 
 /**
  * Disimpan di bawah kunci issue, karena jumlah dan laporan sprint ikut berubah
@@ -13,7 +13,7 @@ import { useProjectScope } from './issues';
  */
 function useSprintScope() {
   const { path, key } = useProjectScope();
-  return { path: `${path}/sprints`, issuesKey: key, key: [...key, 'sprints'] as const };
+  return { path: `${path}/sprints`, key: [...key, 'sprints'] as const };
 }
 
 export function useSprints() {
@@ -42,13 +42,13 @@ function useSprintMutation<Input>(
   send: (path: string, input: Input) => Promise<void>,
   onSuccess?: () => void,
 ) {
-  const { path, issuesKey } = useSprintScope();
-  const queryClient = useQueryClient();
+  const { path } = useSprintScope();
+  const refresh = useRefreshIssues();
   return useMutation({
     mutationFn: (input: Input) => send(path, input),
     onSuccess,
     // Juga saat gagal, karena penyebabnya bisa perubahan dari orang lain.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: issuesKey }),
+    onSettled: refresh,
   });
 }
 
