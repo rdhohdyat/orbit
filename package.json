@@ -1,0 +1,33 @@
+{
+  "name": "orbit",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.32.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm build:contracts && pnpm --parallel --filter \"./apps/*\" --filter \"./packages/*\" dev",
+    "build": "pnpm -r build",
+    "build:contracts": "pnpm --filter @orbit/contracts build",
+    "lint": "pnpm build:contracts && eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm build:contracts && pnpm -r typecheck && tsc -p tsconfig.json",
+    "test": "pnpm build:contracts && pnpm -r test",
+    "test:e2e": "playwright test",
+    "db:generate": "pnpm --filter @orbit/api db:generate",
+    "db:migrate": "pnpm --filter @orbit/api db:migrate"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "eslint": "10.17.0",
+    "eslint-config-next": "16.5.3",
+    "eslint-config-prettier": "10.2.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0"
+  }
+}
