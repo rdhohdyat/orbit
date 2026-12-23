@@ -4,7 +4,7 @@ Baca sambil membuka kodenya. Setelah selesai, coba jawab pertanyaan di bagian ak
 
 ## Perjalanan satu permintaan
 
-Saat halaman awal dibuka, ini yang terjadi:
+Saat halaman `/status` dibuka, ini yang terjadi:
 
 1. `apps/web/src/components/system-status.tsx` meminta `/api/health` lewat TanStack Query.
 2. Server Next.js meneruskannya ke API. Aturannya ada di `rewrites` pada `apps/web/next.config.ts`.
@@ -51,7 +51,7 @@ TypeScript hanya memeriksa kode sebelum dijalankan. Data dari luar, seperti envi
 
 ## Coba sendiri
 
-1. Matikan database dengan `docker compose stop postgres`, lalu lihat perubahan halaman. Nyalakan lagi dengan `docker compose up -d --wait`.
+1. Matikan database dengan `docker compose stop postgres`, lalu lihat perubahan halaman `/status`. Nyalakan lagi dengan `docker compose up -d --wait`.
 2. Hapus `SMTP_HOST` dari `.env`, lalu jalankan `pnpm dev` dan baca pesannya.
 3. Tambahkan `version` pada jawaban health. Mulai dari `packages/contracts`, lalu ikuti error tipenya.
 
