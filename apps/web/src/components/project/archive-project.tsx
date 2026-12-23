@@ -1,24 +1,17 @@
 'use client';
 
 import type { Project } from '@orbit/contracts';
-import { FormError } from '@/components/form-message';
+import { useRef, useState } from 'react';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
 import { useCurrentWorkspace } from '@/lib/current-workspace';
 import { useArchiveProject } from '@/lib/projects';
 
 export function ArchiveProject({ project }: { project: Project }) {
   const workspace = useCurrentWorkspace();
   const archive = useArchiveProject(workspace.id, project.id);
+  const [isConfirming, setIsConfirming] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   return (
     <section aria-labelledby="archive-heading" className="space-y-4">
@@ -30,38 +23,26 @@ export function ArchiveProject({ project }: { project: Project }) {
           Proyek hilang dari daftar utama dan hanya bisa dibaca.
         </p>
       </div>
-      <Dialog>
-        <DialogTrigger asChild>
-          <Button variant="destructive" size="lg">
-            Arsipkan proyek
-          </Button>
-        </DialogTrigger>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Arsipkan {project.name}?</DialogTitle>
-            <DialogDescription>
-              Datanya tetap tersimpan, tetapi tidak bisa diubah lagi. Tindakan ini belum bisa
-              dibatalkan.
-            </DialogDescription>
-          </DialogHeader>
-          <FormError error={archive.error} />
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button variant="outline" size="lg">
-                Batal
-              </Button>
-            </DialogClose>
-            <Button
-              variant="destructive"
-              size="lg"
-              disabled={archive.isPending}
-              onClick={() => archive.mutate()}
-            >
-              {archive.isPending ? 'Mengarsipkan…' : 'Arsipkan'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <Button
+        ref={triggerRef}
+        variant="destructive"
+        size="lg"
+        onClick={() => setIsConfirming(true)}
+      >
+        Arsipkan proyek
+      </Button>
+      {isConfirming && (
+        <ConfirmDialog
+          title={`Arsipkan ${project.name}?`}
+          description="Datanya tetap tersimpan, tetapi tidak bisa diubah lagi. Tindakan ini belum bisa dibatalkan."
+          confirmLabel="Arsipkan"
+          triggerRef={triggerRef}
+          isPending={archive.isPending}
+          error={archive.error}
+          onConfirm={() => archive.mutate()}
+          onClose={() => setIsConfirming(false)}
+        />
+      )}
     </section>
   );
 }

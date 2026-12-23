@@ -14,7 +14,7 @@ export function workspaceKey(workspaceId: string) {
   return ['workspaces', workspaceId] as const;
 }
 
-const WORKSPACES_KEY = ['workspaces'];
+export const WORKSPACES_KEY = ['workspaces'];
 
 export function useWorkspaces() {
   return useQuery({
