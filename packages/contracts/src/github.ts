@@ -32,6 +32,14 @@ export type ConnectRepositoryInput = z.infer<typeof connectRepositorySchema>;
 export const availableRepositorySchema = connectRepositorySchema.extend({ fullName: z.string() });
 export type AvailableRepository = z.infer<typeof availableRepositorySchema>;
 
+/** Aktivitas yang tidak ditautkan karena menyebut lebih dari satu issue. */
+export const githubReviewItemSchema = z.object({
+  type: z.enum(['branch', 'commit', 'pull_request']),
+  title: z.string(),
+  url: z.url(),
+});
+export type GithubReviewItem = z.infer<typeof githubReviewItemSchema>;
+
 /**
  * Tanpa izin baca di GitHub, API hanya memberi tahu bahwa proyek terhubung.
  * Nama repositorinya tidak ikut dikirim.
@@ -42,6 +50,8 @@ export const repositoryConnectionSchema = z.discriminatedUnion('access', [
     fullName: z.string(),
     url: z.url(),
     defaultBranch: z.string(),
+    /** Hanya diisi untuk pengguna yang boleh mengelola koneksi. */
+    needsReview: z.array(githubReviewItemSchema),
   }),
   z.object({
     access: z.literal('denied'),
@@ -53,5 +63,7 @@ export type RepositoryConnection = z.infer<typeof repositoryConnectionSchema>;
 export const projectGithubSchema = z.object({
   /** null jika proyek belum terhubung ke repositori. */
   connection: repositoryConnectionSchema.nullable(),
+  /** true jika koneksi terakhir berhenti karena Orbit kehilangan akses di GitHub. */
+  isRevoked: z.boolean(),
 });
 export type ProjectGithub = z.infer<typeof projectGithubSchema>;

@@ -57,6 +57,6 @@ Klien aslinya diuji terpisah di `github.client.spec.ts` dengan mengganti `fetch`
 
 ## Batas yang diketahui
 
-- Belum ada data yang dibaca dari repositori. Webhook dan panel Development dikerjakan di bagian berikutnya.
+- Data dari repositori diterima lewat [webhook](sprint-3-webhook.md). Tampilannya menyusul di panel Development.
 - Izin yang dicabut di GitHub baru berlaku di Orbit setelah paling lama 60 detik.
 - Memutuskan akun menghapus token dari Orbit. Izinnya di GitHub tetap ada dan bisa dicabut di pengaturan GitHub.

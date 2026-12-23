@@ -2,9 +2,12 @@ import { Module } from '@nestjs/common';
 import { ENV } from '../../config/config.module.js';
 import { AccessModule } from '../access/access.module.js';
 import { ProjectsModule } from '../projects/projects.module.js';
+import { DevelopmentLinksRepository } from './development-links.repository.js';
+import { DevelopmentLinksService } from './development-links.service.js';
 import { GithubAccessService } from './github-access.service.js';
 import { GithubAccountsController } from './github-accounts.controller.js';
 import { GithubAccountsService } from './github-accounts.service.js';
+import { GithubAppClient } from './github-app.client.js';
 import { GITHUB_CONFIG, createGithubConfig } from './github-config.js';
 import { GithubIdentitiesRepository } from './github-identities.repository.js';
 import { GithubTokensService } from './github-tokens.service.js';
@@ -12,19 +15,31 @@ import { GithubClient } from './github.client.js';
 import { RepositoryConnectionsController } from './repository-connections.controller.js';
 import { RepositoryConnectionsRepository } from './repository-connections.repository.js';
 import { RepositoryConnectionsService } from './repository-connections.service.js';
+import { WebhookEventsRepository } from './webhook-events.repository.js';
+import { WebhookProcessor } from './webhook-processor.js';
+import { WebhookQueue } from './webhook-queue.js';
+import { WebhooksController } from './webhooks.controller.js';
+import { WebhooksService } from './webhooks.service.js';
 
 @Module({
   imports: [AccessModule, ProjectsModule],
-  controllers: [GithubAccountsController, RepositoryConnectionsController],
+  controllers: [GithubAccountsController, RepositoryConnectionsController, WebhooksController],
   providers: [
     { provide: GITHUB_CONFIG, inject: [ENV], useFactory: createGithubConfig },
     GithubClient,
+    GithubAppClient,
     GithubIdentitiesRepository,
     GithubTokensService,
     GithubAccountsService,
     GithubAccessService,
     RepositoryConnectionsRepository,
     RepositoryConnectionsService,
+    WebhooksService,
+    WebhookEventsRepository,
+    WebhookQueue,
+    WebhookProcessor,
+    DevelopmentLinksService,
+    DevelopmentLinksRepository,
   ],
 })
 export class GithubModule {}

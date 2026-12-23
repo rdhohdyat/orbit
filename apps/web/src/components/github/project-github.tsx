@@ -1,7 +1,8 @@
 'use client';
 
 import { canManageRepositories } from '@orbit/contracts';
-import type { RepositoryConnection } from '@orbit/contracts';
+import type { GithubReviewItem, RepositoryConnection } from '@orbit/contracts';
+import { CircleX } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
@@ -9,9 +10,16 @@ import { ConnectRepository } from '@/components/github/connect-repository';
 import { GithubLinkMessage } from '@/components/github/github-link-message';
 import { LinkGithubButton } from '@/components/github/link-github-button';
 import { QueryState } from '@/components/query-state';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useCurrentProject } from '@/lib/current-project';
 import { useDisconnectRepository, useGithubAccount, useProjectGithub } from '@/lib/github';
+
+const ACTIVITY_LABELS: Record<GithubReviewItem['type'], string> = {
+  branch: 'Branch',
+  commit: 'Commit',
+  pull_request: 'Pull request',
+};
 
 /** Bagian GitHub di pengaturan proyek. */
 export function ProjectGithub() {
@@ -50,23 +58,46 @@ function Connection({ isLinked }: { isLinked: boolean }) {
 
   return (
     <QueryState query={github}>
-      {({ connection }) => {
+      {({ connection, isRevoked }) => {
         if (connection) {
           return <ConnectedRepository connection={connection} canManage={canManage} />;
         }
         if (!canManage || isReadOnly) {
-          return <Note>Belum terhubung ke repositori.</Note>;
+          return (
+            <Note>
+              {isRevoked
+                ? 'Koneksi terputus karena akses Orbit di GitHub dicabut.'
+                : 'Belum terhubung ke repositori.'}
+            </Note>
+          );
         }
-        return isLinked ? (
-          <ConnectRepository />
-        ) : (
+        return (
           <>
-            <Note>Tautkan akun GitHub Anda untuk memilih repositori.</Note>
-            <LinkGithubButton />
+            {isRevoked && <RevokedAlert />}
+            {isLinked ? (
+              <ConnectRepository />
+            ) : (
+              <>
+                <Note>Tautkan akun GitHub Anda untuk memilih repositori.</Note>
+                <LinkGithubButton />
+              </>
+            )}
           </>
         );
       }}
     </QueryState>
+  );
+}
+
+function RevokedAlert() {
+  return (
+    <Alert variant="destructive">
+      <CircleX aria-hidden />
+      <AlertDescription>
+        Koneksi terputus karena akses Orbit di GitHub dicabut. Pasang lagi GitHub App di repositori,
+        lalu hubungkan ulang.
+      </AlertDescription>
+    </Alert>
   );
 }
 
@@ -81,14 +112,7 @@ function ConnectedRepository({ connection, canManage }: ConnectedRepositoryProps
       <div className="flex items-center justify-between gap-4 rounded-xl border px-4 py-3">
         {connection.access === 'granted' ? (
           <div className="min-w-0 text-sm">
-            <a
-              href={connection.url}
-              target="_blank"
-              rel="noreferrer"
-              className="block truncate rounded-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              {connection.fullName}
-            </a>
+            <ExternalLink href={connection.url}>{connection.fullName}</ExternalLink>
             <p className="text-muted-foreground">Branch utama: {connection.defaultBranch}</p>
           </div>
         ) : (
@@ -103,10 +127,51 @@ function ConnectedRepository({ connection, canManage }: ConnectedRepositoryProps
         )}
         {canManage && <DisconnectButton />}
       </div>
+      {connection.access === 'granted' && connection.needsReview.length > 0 && (
+        <NeedsReview items={connection.needsReview} />
+      )}
       {connection.access === 'denied' && connection.reason === 'account_not_linked' && (
         <LinkGithubButton />
       )}
     </>
+  );
+}
+
+/** Orbit tidak menebak issue mana yang dimaksud, jadi manusia yang memperbaikinya. */
+function NeedsReview({ items }: { items: GithubReviewItem[] }) {
+  return (
+    <div className="space-y-3 rounded-xl border px-4 py-3 text-sm">
+      <div className="space-y-1">
+        <h3 className="font-medium">Perlu diperiksa</h3>
+        <p className="text-muted-foreground">
+          Aktivitas ini menyebut lebih dari satu issue, jadi tidak ditautkan. Untuk pull request,
+          sisakan satu kode di judul dan branch.
+        </p>
+      </div>
+      <ul className="space-y-2">
+        {items.map((item) => (
+          <li key={item.url} className="flex gap-3">
+            <span className="w-24 shrink-0 text-muted-foreground">
+              {ACTIVITY_LABELS[item.type]}
+            </span>
+            <ExternalLink href={item.url}>{item.title}</ExternalLink>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="block min-w-0 truncate rounded-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
+      {children}
+    </a>
   );
 }
 

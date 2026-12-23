@@ -1,0 +1,98 @@
+import { generateKeyPairSync, verify } from 'node:crypto';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { GithubAppClient } from './github-app.client.js';
+import { GithubUnavailableError } from './github-http.js';
+
+const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const client = new GithubAppClient({
+  clientId: 'client-id',
+  clientSecret: 'client-secret',
+  callbackUrl: 'http://localhost:3000/api/github/callback',
+  privateKey,
+  webhookSecret: 'rahasia-webhook',
+  encryptionKey: Buffer.alloc(32),
+});
+const repository = { installationId: 7, repositoryId: 42, fullName: 'a/b' };
+
+function stubFetch(reply: (path: string) => Response) {
+  const stub = vi.fn<typeof fetch>(async (url) => reply(new URL(String(url)).pathname));
+  vi.stubGlobal('fetch', stub);
+  return stub;
+}
+
+function readHeader(init: RequestInit | undefined): string {
+  return new Headers(init?.headers).get('Authorization')?.replace('Bearer ', '') ?? '';
+}
+
+function pullRequest(repositoryId: number) {
+  return {
+    number: 1,
+    title: 'TOK-42',
+    html_url: 'https://github.com/a/b/pull/1',
+    state: 'open',
+    merged_at: null,
+    merge_commit_sha: null,
+    updated_at: '2026-12-01T10:00:00Z',
+    head: { ref: 'main', sha: 'abc' },
+    base: { repo: { id: repositoryId } },
+  };
+}
+
+describe('GithubAppClient', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('menukar JWT yang sah dengan token untuk satu repositori saja', async () => {
+    const stub = stubFetch((path) =>
+      path.endsWith('/access_tokens')
+        ? Response.json({ token: 'ghs_1' }, { status: 201 })
+        : Response.json(pullRequest(42)),
+    );
+    expect(await client.findPullRequest(repository, 1)).toMatchObject({ title: 'TOK-42' });
+
+    const [tokenCall, pullCall] = stub.mock.calls;
+    expect(tokenCall?.[1]?.body).toBe('{"repository_ids":[42]}');
+    const [header = '', payload = '', signature = ''] = readHeader(tokenCall?.[1]).split('.');
+    expect(
+      verify(
+        'sha256',
+        Buffer.from(`${header}.${payload}`),
+        publicKey,
+        Buffer.from(signature, 'base64url'),
+      ),
+    ).toBe(true);
+    const claims = JSON.parse(Buffer.from(payload, 'base64url').toString());
+    expect(claims.iss).toBe('client-id');
+    // GitHub menolak JWT yang berlaku lebih dari 10 menit.
+    expect(claims.exp - claims.iat).toBeLessThanOrEqual(600);
+    expect(readHeader(pullCall?.[1])).toBe('ghs_1');
+  });
+
+  it('menolak PR dari repositori lain yang memakai nama yang sama', async () => {
+    stubFetch((path) =>
+      Response.json(path.endsWith('/access_tokens') ? { token: 'ghs_1' } : pullRequest(99)),
+    );
+    expect(await client.findPullRequest(repository, 1)).toBeUndefined();
+  });
+
+  it('instalasi yang dihapus atau ditangguhkan tidak punya repositori', async () => {
+    stubFetch(() => Response.json({}, { status: 404 }));
+    expect(await client.listRepositoryIds(7)).toEqual([]);
+    stubFetch(() => Response.json({ suspended_at: '2026-12-01T10:00:00Z' }));
+    expect(await client.listRepositoryIds(7)).toEqual([]);
+
+    stubFetch(() => Response.json({}, { status: 500 }));
+    await expect(client.listRepositoryIds(7)).rejects.toThrow(GithubUnavailableError);
+  });
+
+  it('meneruskan lama menunggu yang diminta GitHub', async () => {
+    stubFetch(() => Response.json({}, { status: 403, headers: { 'retry-after': '120' } }));
+    await expect(client.listRepositoryIds(7)).rejects.toMatchObject({ retryAfterSeconds: 120 });
+
+    const reset = String(Math.floor(Date.now() / 1000) + 600);
+    const headers = { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': reset };
+    stubFetch(() => Response.json({}, { status: 404, headers }));
+    const error = await client.listRepositoryIds(7).catch((reason: unknown) => reason);
+    expect(error).toBeInstanceOf(GithubUnavailableError);
+    expect((error as GithubUnavailableError).retryAfterSeconds).toBeGreaterThan(590);
+  });
+});

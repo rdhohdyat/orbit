@@ -9,6 +9,7 @@ import type { MailMessage } from '../src/modules/mail/mail.service.js';
 import { createTestApp } from './create-test-app.js';
 import type { TestApp } from './create-test-app.js';
 import { FakeGithub } from './fake-github.js';
+import { FakeWebhookQueue } from './fake-webhook-queue.js';
 import { createClient, signUp } from './test-client.js';
 import type { TestClient } from './test-client.js';
 import { createProject, createWorkspace, joinWorkspace } from './workspace-fixtures.js';
@@ -23,7 +24,11 @@ describe('GitHub', () => {
   let db: Database;
 
   beforeAll(async () => {
-    app = await createTestApp({ mailbox, github });
+    app = await createTestApp({
+      mailbox,
+      github,
+      webhookQueue: new FakeWebhookQueue(),
+    });
     db = app.get<Database>(DATABASE);
   });
 
@@ -211,6 +216,7 @@ describe('GitHub', () => {
         fullName: setup.repository.full_name,
         url: `https://github.com/${setup.repository.full_name}`,
         defaultBranch: 'main',
+        needsReview: [],
       });
     });
 
@@ -269,10 +275,12 @@ describe('GitHub', () => {
 
       expect((await member.client.get(url).expect(200)).body).toEqual({
         connection: { access: 'denied', reason: 'account_not_linked' },
+        isRevoked: false,
       });
       await link(member.client, github.addAccount());
       expect((await member.client.get(url).expect(200)).body).toEqual({
         connection: { access: 'denied', reason: 'no_permission' },
+        isRevoked: false,
       });
 
       const reader = github.addAccount();
@@ -301,7 +309,10 @@ describe('GitHub', () => {
       await owner.client.post(`${projectUrl}/archive`).expect(200);
 
       await owner.client.delete(`${projectUrl}/github/connection`).expect(204);
-      expect((await owner.client.get(`${projectUrl}/github`)).body).toEqual({ connection: null });
+      expect((await owner.client.get(`${projectUrl}/github`)).body).toEqual({
+        connection: null,
+        isRevoked: false,
+      });
       await connect(owner.client, projectUrl, repository).expect(409);
     });
   });

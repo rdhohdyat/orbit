@@ -11,7 +11,8 @@ import type { GithubConfig } from './github-config.js';
 import { githubDisabledError } from './github-errors.js';
 import { GithubIdentitiesRepository } from './github-identities.repository.js';
 import { GithubTokensService } from './github-tokens.service.js';
-import { GithubClient, GithubUnauthorizedError, GithubUnavailableError } from './github.client.js';
+import { GithubClient } from './github.client.js';
+import { GithubUnauthorizedError, GithubUnavailableError } from './github-http.js';
 
 const AUTHORIZATION_LIFETIME_MS = 10 * 60 * 1000;
 const DEFAULT_RETURN_TO = '/account';

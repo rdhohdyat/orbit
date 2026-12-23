@@ -10,7 +10,8 @@ import {
 } from './github-errors.js';
 import { GithubIdentitiesRepository } from './github-identities.repository.js';
 import type { GithubIdentity } from './github-identities.repository.js';
-import { GithubClient, GithubUnauthorizedError, GithubUnavailableError } from './github.client.js';
+import { GithubClient } from './github.client.js';
+import { GithubUnauthorizedError, GithubUnavailableError } from './github-http.js';
 import type { GithubTokens } from './github.client.js';
 import { decryptToken, encryptToken } from './token-cipher.js';
 

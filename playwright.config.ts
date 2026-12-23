@@ -14,6 +14,8 @@ if (!testDatabaseUrl) {
 const NO_GITHUB = {
   GITHUB_CLIENT_ID: '',
   GITHUB_CLIENT_SECRET: '',
+  GITHUB_PRIVATE_KEY: '',
+  GITHUB_WEBHOOK_SECRET: '',
   TOKEN_ENCRYPTION_KEY: '',
 };
 

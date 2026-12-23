@@ -1,3 +1,4 @@
+import { generateKeyPairSync } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { parseEnv } from './env.js';
 
@@ -24,9 +25,13 @@ describe('parseEnv', () => {
   });
 
   it('GitHub boleh kosong, tetapi tidak boleh terisi sebagian', () => {
+    const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+    const pem = privateKey.export({ type: 'pkcs1', format: 'pem' });
     const github = {
       GITHUB_CLIENT_ID: 'Iv1.contoh',
       GITHUB_CLIENT_SECRET: 'contoh',
+      GITHUB_PRIVATE_KEY: Buffer.from(pem).toString('base64'),
+      GITHUB_WEBHOOK_SECRET: 'contoh-rahasia-webhook',
       TOKEN_ENCRYPTION_KEY: Buffer.alloc(32).toString('base64'),
     };
 
@@ -37,6 +42,9 @@ describe('parseEnv', () => {
     );
     expect(() => parseEnv({ ...validEnv, ...github, TOKEN_ENCRYPTION_KEY: 'cGVuZGVr' })).toThrow(
       /: TOKEN_ENCRYPTION_KEY$/,
+    );
+    expect(() => parseEnv({ ...validEnv, ...github, GITHUB_PRIVATE_KEY: 'YnVrYW4=' })).toThrow(
+      /: GITHUB_PRIVATE_KEY$/,
     );
   });
 
