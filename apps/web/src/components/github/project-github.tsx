@@ -2,18 +2,27 @@
 
 import { canManageRepositories } from '@orbit/contracts';
 import type { GithubReviewItem, RepositoryConnection } from '@orbit/contracts';
-import { CircleX } from 'lucide-react';
+import { CircleX, RefreshCw } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { ConnectRepository } from '@/components/github/connect-repository';
+import { FormError } from '@/components/form-message';
+import { DeniedReason } from '@/components/github/denied-reason';
+import { ExternalLink } from '@/components/github/external-link';
 import { GithubLinkMessage } from '@/components/github/github-link-message';
 import { LinkGithubButton } from '@/components/github/link-github-button';
+import { LastSynced, SyncFailedAlert } from '@/components/github/sync-status';
 import { QueryState } from '@/components/query-state';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useCurrentProject } from '@/lib/current-project';
-import { useDisconnectRepository, useGithubAccount, useProjectGithub } from '@/lib/github';
+import {
+  useDisconnectRepository,
+  useGithubAccount,
+  useProjectGithub,
+  useSyncRepository,
+} from '@/lib/github';
 
 const ACTIVITY_LABELS: Record<GithubReviewItem['type'], string> = {
   branch: 'Branch',
@@ -107,6 +116,8 @@ interface ConnectedRepositoryProps {
 }
 
 function ConnectedRepository({ connection, canManage }: ConnectedRepositoryProps) {
+  const { isReadOnly } = useCurrentProject();
+
   return (
     <>
       <div className="flex items-center justify-between gap-4 rounded-xl border px-4 py-3">
@@ -114,19 +125,15 @@ function ConnectedRepository({ connection, canManage }: ConnectedRepositoryProps
           <div className="min-w-0 text-sm">
             <ExternalLink href={connection.url}>{connection.fullName}</ExternalLink>
             <p className="text-muted-foreground">Branch utama: {connection.defaultBranch}</p>
+            <LastSynced connection={connection} />
           </div>
         ) : (
-          <div className="min-w-0 text-sm">
-            <p className="font-medium">Terhubung ke repositori GitHub</p>
-            <p className="text-muted-foreground">
-              {connection.reason === 'account_not_linked'
-                ? 'Tautkan akun GitHub Anda untuk melihatnya.'
-                : 'Akun GitHub Anda belum punya izin baca. Minta akses kepada pengelola repositori.'}
-            </p>
-          </div>
+          <DeniedReason reason={connection.reason} />
         )}
         {canManage && <DisconnectButton />}
       </div>
+      {connection.access === 'granted' && connection.hasSyncFailed && <SyncFailedAlert />}
+      {canManage && !isReadOnly && <SyncButton />}
       {connection.access === 'granted' && connection.needsReview.length > 0 && (
         <NeedsReview items={connection.needsReview} />
       )}
@@ -162,16 +169,16 @@ function NeedsReview({ items }: { items: GithubReviewItem[] }) {
   );
 }
 
-function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
+function SyncButton() {
+  const sync = useSyncRepository();
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      className="block min-w-0 truncate rounded-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-    >
-      {children}
-    </a>
+    <div className="space-y-3">
+      <FormError error={sync.error} />
+      <Button variant="outline" disabled={sync.isPending} onClick={() => sync.mutate()}>
+        <RefreshCw aria-hidden />
+        {sync.isPending ? 'Menyinkronkan…' : 'Sinkronkan ulang'}
+      </Button>
+    </div>
   );
 }
 

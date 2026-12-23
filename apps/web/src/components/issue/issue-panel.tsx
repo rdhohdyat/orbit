@@ -2,9 +2,11 @@
 
 import { canDeleteIssue } from '@orbit/contracts';
 import type { Issue } from '@orbit/contracts';
-import { ArrowRightLeft, Check, Link2, X } from 'lucide-react';
+import { ArrowRightLeft, Link2, X } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { CopyButton } from '@/components/copy-button';
+import { IssueDevelopment } from '@/components/github/issue-development';
 import { DeleteIssue } from '@/components/issue/delete-issue';
 import { StatusBadge, TypeBadge } from '@/components/issue/issue-badges';
 import { IssueForm } from '@/components/issue/issue-form';
@@ -14,6 +16,7 @@ import { MoveMenu } from '@/components/issue/move-menu';
 import { useCurrentProject } from '@/lib/current-project';
 import { QueryState } from '@/components/query-state';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useCurrentUser } from '@/lib/current-user';
 import { useHrefWith } from '@/lib/issue-url';
 import { useIssue } from '@/lib/issues';
@@ -54,7 +57,12 @@ export function IssuePanel({ code, number }: { code: string; number: number }) {
     >
       <div className="sticky top-0 z-10 flex h-16 items-center gap-1 border-b bg-background px-5">
         <span className="flex-1 text-sm text-muted-foreground">{code}</span>
-        <CopyLinkButton />
+        <CopyButton
+          variant="ghost"
+          label="Salin tautan"
+          icon={Link2}
+          getText={() => window.location.href}
+        />
         <Button asChild variant="ghost" size="icon">
           <Link ref={closeRef} href={hrefWith(null)} scroll={false} aria-label="Tutup detail">
             <X aria-hidden />
@@ -94,28 +102,24 @@ function IssueDetail({ issue }: { issue: Issue }) {
           {issue.sprint && ` · Sprint ${issue.sprint.name}`}
         </p>
       </div>
-      {/* fieldset menonaktifkan semua isian sekaligus. */}
-      <fieldset disabled={isReadOnly}>
-        <IssueForm issue={issue} />
-      </fieldset>
-      <IssueHistory issueId={issue.id} />
-      {canDelete && !isReadOnly && <DeleteIssue issue={issue} />}
+      <Tabs defaultValue="detail">
+        <TabsList aria-label="Bagian issue">
+          <TabsTrigger value="detail">Detail</TabsTrigger>
+          <TabsTrigger value="development">Development</TabsTrigger>
+        </TabsList>
+        {/* Tetap terpasang, agar isian yang belum disimpan tidak hilang. */}
+        <TabsContent value="detail" forceMount className="space-y-8">
+          {/* fieldset menonaktifkan semua isian sekaligus. */}
+          <fieldset disabled={isReadOnly}>
+            <IssueForm issue={issue} />
+          </fieldset>
+          <IssueHistory issueId={issue.id} />
+          {canDelete && !isReadOnly && <DeleteIssue issue={issue} />}
+        </TabsContent>
+        <TabsContent value="development">
+          <IssueDevelopment issue={issue} />
+        </TabsContent>
+      </Tabs>
     </>
-  );
-}
-
-function CopyLinkButton() {
-  const [isCopied, setIsCopied] = useState(false);
-
-  async function copyLink() {
-    await navigator.clipboard.writeText(window.location.href);
-    setIsCopied(true);
-  }
-
-  return (
-    <Button variant="ghost" onClick={() => void copyLink()}>
-      {isCopied ? <Check aria-hidden /> : <Link2 aria-hidden />}
-      {isCopied ? 'Tersalin' : 'Salin tautan'}
-    </Button>
   );
 }
