@@ -2,7 +2,7 @@
 
 Aplikasi untuk mengelola issue dan sprint tim software, dengan aktivitas GitHub yang terhubung ke papan Kanban. Kebutuhan lengkapnya ada di [ORBIT.md](ORBIT.md).
 
-**Status:** Sprint 1 sedang dikerjakan. Yang sudah tersedia: daftar, verifikasi email, masuk, reset password, dan pengaturan akun.
+**Status:** Sprint 1 sedang dikerjakan. Yang sudah tersedia: akun, workspace, izin per peran, dan proyek. Issue dan Kanban menyusul.
 
 ## Menjalankan dari nol
 
@@ -26,11 +26,12 @@ cp .env.example .env
 Copy-Item .env.example .env
 ```
 
-Nyalakan database, siapkan tabel, lalu jalankan aplikasi.
+Nyalakan database, siapkan tabel dan data demo, lalu jalankan aplikasi.
 
 ```bash
 docker compose up -d --wait
 pnpm db:migrate
+pnpm db:seed
 pnpm dev
 ```
 
@@ -41,7 +42,16 @@ pnpm dev
 | http://localhost:4000/api/docs | Dokumentasi API             |
 | http://localhost:8025          | Email yang dikirim di lokal |
 
-Buat akun di http://localhost:3000/register, lalu buka tautan verifikasinya di http://localhost:8025.
+Masuk dengan salah satu akun demo. Password semuanya `orbit-demo`.
+
+| Email              | Peran di Studio Pagi                      |
+| ------------------ | ----------------------------------------- |
+| `rani@orbit.test`  | Owner                                     |
+| `dimas@orbit.test` | Admin                                     |
+| `budi@orbit.test`  | Member. Di workspace Kopi Senja, ia Owner |
+| `sari@orbit.test`  | Member                                    |
+
+Untuk mencoba pendaftaran, buat akun di http://localhost:3000/register, lalu buka tautan verifikasinya di http://localhost:8025.
 
 ## Struktur
 
@@ -66,6 +76,7 @@ e2e                  Tes lewat browser
 | `pnpm format`                            | Merapikan format kode                        |
 | `pnpm db:generate --name nama_perubahan` | Membuat migrasi setelah mengubah skema       |
 | `pnpm db:migrate`                        | Menjalankan migrasi yang belum diterapkan    |
+| `pnpm db:seed`                           | Mengembalikan data demo ke keadaan awal      |
 | `docker compose down`                    | Mematikan database. Data tetap tersimpan     |
 
 Sebelum tes browser pertama, unduh browsernya dengan `pnpm exec playwright install chromium`.
