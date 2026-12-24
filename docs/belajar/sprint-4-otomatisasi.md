@@ -1,6 +1,6 @@
 # Sprint 4 · Otomatisasi kartu dan review
 
-Kartu mengikuti aktivitas GitHub. Bagian ini melanjutkan [Webhook dan worker](sprint-3-webhook.md). Checks dan QA menyusul.
+Kartu mengikuti aktivitas GitHub. Bagian ini melanjutkan [Webhook dan worker](sprint-3-webhook.md). Checks dan QA dijelaskan di [catatan berikutnya](sprint-4-checks-qa.md).
 
 ## Perjalanan satu push
 

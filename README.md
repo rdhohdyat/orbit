@@ -2,7 +2,7 @@
 
 Aplikasi untuk mengelola issue dan sprint tim software, dengan aktivitas GitHub yang terhubung ke papan Kanban. Kebutuhan lengkapnya ada di [ORBIT.md](ORBIT.md).
 
-**Status:** Sprint 4 sedang dikerjakan. Yang sudah tersedia: akun, workspace, undangan tim, izin per peran, proyek, issue, papan Kanban, sprint, laporan, dashboard, serta branch, commit, dan PR GitHub di setiap issue, dan kartu yang berpindah mengikuti GitHub. Berikutnya checks dan QA.
+**Status:** fitur Sprint 4 selesai. Yang sudah tersedia: akun, workspace, undangan tim, izin per peran, proyek, issue, papan Kanban, sprint, laporan, dashboard, serta branch, commit, dan PR GitHub di setiap issue, kartu yang berpindah mengikuti GitHub, checks, serta keputusan QA. Berikutnya [uji MVP](docs/hasil-uji-mvp.md) dengan GitHub asli.
 
 ## Menjalankan dari nol
 

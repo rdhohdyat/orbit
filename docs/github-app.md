@@ -20,7 +20,7 @@ Buka [halaman pembuatan GitHub App](https://github.com/settings/apps/new), lalu 
 
 Di **Repository permissions**, pilih **Read-only** untuk `Contents`, `Pull requests`, dan `Checks`. `Metadata` ikut aktif otomatis. Jangan memberi izin tulis, karena Orbit tidak membutuhkannya.
 
-Di **Subscribe to events**, centang `Push`, `Pull request`, `Pull request review`, dan `Check run`. `Check run` baru dipakai saat ringkasan checks dibuat.
+Di **Subscribe to events**, centang `Push`, `Pull request`, `Pull request review`, dan `Check run`.
 
 ## 2. Buka jalan ke komputer Anda
 
