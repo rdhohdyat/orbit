@@ -36,11 +36,23 @@ const reviewSchema = z.object({
   state: z.string().toUpperCase(),
 });
 
-/** `reviews` dari yang terlama. Hanya diisi untuk PR yang masih terbuka. */
-export type GithubPullRequest = PullRequest & { reviews: z.infer<typeof reviewSchema>[] };
+const checkRunSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  status: z.string(),
+  conclusion: z.string().nullable(),
+  html_url: z.url().nullable(),
+});
 
-/** Jumlah permintaan yang boleh berjalan bersamaan. */
-const BATCH_SIZE = 10;
+export type GithubPullRequest = PullRequest & {
+  /** Dari yang terlama. Kosong untuk PR yang sudah selesai. */
+  reviews: z.infer<typeof reviewSchema>[];
+  /** Checks untuk commit terbaru, atau null untuk PR yang sudah selesai. */
+  checks: z.infer<typeof checkRunSchema>[] | null;
+};
+
+/** Jumlah PR yang dilengkapi bersamaan saat sinkron ulang. */
+const BATCH_SIZE = 5;
 
 interface RepositoryTarget {
   installationId: number;
@@ -73,7 +85,7 @@ export class GithubAppClient {
     const pullRequest = await readBody(response, pullRequestSchema);
     // Nama lama bisa dipakai lagi oleh repositori lain, sedangkan ID tidak.
     return pullRequest.base.repo.id === repository.repositoryId
-      ? this.addReviews(repository.fullName, token, pullRequest)
+      ? this.addDetails(repository.fullName, token, pullRequest)
       : undefined;
   }
 
@@ -95,30 +107,49 @@ export class GithubAppClient {
       const batch = all.slice(start, start + BATCH_SIZE);
       complete.push(
         ...(await Promise.all(
-          batch.map((item) => this.addReviews(repository.fullName, token, item)),
+          batch.map((item) => this.addDetails(repository.fullName, token, item)),
         )),
       );
     }
     return complete;
   }
 
-  private async addReviews(
+  /** PR yang sudah selesai tidak dilengkapi, karena keputusannya tidak berubah lagi. */
+  private async addDetails(
     fullName: string,
     token: string,
     pullRequest: PullRequest,
   ): Promise<GithubPullRequest> {
+    if (pullRequest.state === 'closed') {
+      return { ...pullRequest, reviews: [], checks: null };
+    }
+    const [reviews, checks] = await Promise.all([
+      this.listReviews(fullName, token, pullRequest.number),
+      getAllPages(
+        `/repos/${fullName}/commits/${pullRequest.head.sha}/check-runs`,
+        token,
+        z.object({ total_count: z.number(), check_runs: z.array(checkRunSchema) }),
+        (page) => page.check_runs,
+      ),
+    ]);
+    return { ...pullRequest, reviews, checks };
+  }
+
+  private async listReviews(
+    fullName: string,
+    token: string,
+    number: number,
+  ): Promise<GithubPullRequest['reviews']> {
     const reviews: GithubPullRequest['reviews'] = [];
-    // Review PR yang sudah selesai tidak memengaruhi apa pun lagi.
-    for (let page = 1; pullRequest.state === 'open'; page += 1) {
-      const path = `/repos/${fullName}/pulls/${pullRequest.number}/reviews`;
-      const response = await requestApi(`${path}?per_page=${PAGE_SIZE}&page=${page}`, token);
-      const items = await readBody(response, z.array(reviewSchema));
+    for (let page = 1; ; page += 1) {
+      const query = `per_page=${PAGE_SIZE}&page=${page}`;
+      const path = `/repos/${fullName}/pulls/${number}/reviews?${query}`;
+      const items = await readBody(await requestApi(path, token), z.array(reviewSchema));
       reviews.push(...items);
       if (items.length < PAGE_SIZE) {
-        break;
+        return reviews;
       }
     }
-    return { ...pullRequest, reviews };
   }
 
   /** Dibaca dari yang terbaru, lalu berhenti begitu mencapai yang lebih lama. */

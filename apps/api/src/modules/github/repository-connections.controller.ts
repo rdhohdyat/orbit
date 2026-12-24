@@ -3,22 +3,32 @@ import { connectRepositorySchema, updateConnectionSchema } from '@orbit/contract
 import type {
   AvailableRepository,
   ConnectRepositoryInput,
+  IssueGithub,
   ProjectGithub,
   UpdateConnectionInput,
 } from '@orbit/contracts';
 import { ZodValidationPipe } from '../../common/zod-validation.pipe.js';
 import type { ProjectAccess } from '../access/access.service.js';
 import { CurrentProject, ProjectAccessGuard } from '../access/project-access.guard.js';
+import { ProjectActivityService } from './project-activity.service.js';
 import { RepositoryConnectionsService } from './repository-connections.service.js';
 
 @Controller('workspaces/:workspaceId/projects/:projectId/github')
 @UseGuards(ProjectAccessGuard)
 export class RepositoryConnectionsController {
-  constructor(private readonly connectionsService: RepositoryConnectionsService) {}
+  constructor(
+    private readonly connectionsService: RepositoryConnectionsService,
+    private readonly activityService: ProjectActivityService,
+  ) {}
 
   @Get()
   get(@CurrentProject() access: ProjectAccess): Promise<ProjectGithub> {
     return this.connectionsService.get(access);
+  }
+
+  @Get('issues')
+  listIssues(@CurrentProject() access: ProjectAccess): Promise<IssueGithub[]> {
+    return this.activityService.list(access);
   }
 
   @Get('repositories')

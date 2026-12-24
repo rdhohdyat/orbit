@@ -3,8 +3,10 @@ import type { OnApplicationBootstrap } from '@nestjs/common';
 import type { GithubReviewItem } from '@orbit/contracts';
 import { DATABASE } from '../../database/database.module.js';
 import type { Database, DatabaseExecutor } from '../../database/database.module.js';
+import { DevelopmentLinksRepository } from './development-links.repository.js';
 import { DevelopmentLinksService } from './development-links.service.js';
 import { GithubAppClient } from './github-app.client.js';
+import type { GithubPullRequest } from './github-app.client.js';
 import { GITHUB_CONFIG } from './github-config.js';
 import type { GithubConfig } from './github-config.js';
 import { GithubUnavailableError } from './github-http.js';
@@ -35,6 +37,7 @@ export class WebhookProcessor implements OnApplicationBootstrap {
     private readonly queue: WebhookQueue,
     private readonly eventsRepository: WebhookEventsRepository,
     private readonly connectionsRepository: RepositoryConnectionsRepository,
+    private readonly linksRepository: DevelopmentLinksRepository,
     private readonly linksService: DevelopmentLinksService,
     private readonly automationService: KanbanAutomationService,
     private readonly appClient: GithubAppClient,
@@ -66,7 +69,13 @@ export class WebhookProcessor implements OnApplicationBootstrap {
         );
       case 'pull_request':
       case 'pull_request_review':
-        return this.handlePullRequest(event, payload);
+        return this.refreshPullRequests(event, payload, () => [payload.number]);
+      case 'check_run':
+        // Hasil untuk commit lama tidak menemukan PR, jadi diabaikan. Jika PR-nya
+        // belum dikenal, checks ikut terbaca saat pesan tentang PR itu tiba.
+        return this.refreshPullRequests(event, payload, (connectionId) =>
+          this.linksRepository.listActiveNumbers(connectionId, payload.headSha),
+        );
       case 'installation':
         return this.handleInstallation(event);
     }
@@ -76,21 +85,31 @@ export class WebhookProcessor implements OnApplicationBootstrap {
    * Webhook bisa datang terlambat atau tertukar urutannya. Karena itu isinya
    * hanya dianggap pemberitahuan, dan kondisi terbaru selalu diambil dari API.
    */
-  private async handlePullRequest(
+  private async refreshPullRequests(
     event: WebhookEvent,
-    payload: Extract<ActivityPayload, { number: number }>,
+    payload: ActivityPayload,
+    findNumbers: (connectionId: string) => number[] | Promise<number[]>,
   ): Promise<void> {
     const connection =
       event.connectionId && (await this.connectionsRepository.findActiveById(event.connectionId));
-    const pullRequest =
-      connection && (await this.appClient.findPullRequest(connection, payload.number));
-    if (!pullRequest) {
+    const pullRequests: GithubPullRequest[] = [];
+    for (const number of connection ? await findNumbers(connection.id) : []) {
+      const pullRequest = connection && (await this.appClient.findPullRequest(connection, number));
+      if (pullRequest) {
+        pullRequests.push(pullRequest);
+      }
+    }
+    if (pullRequests.length === 0) {
       return this.eventsRepository.finish(event.id, { status: 'ignored' }, this.db);
     }
 
-    await this.link(event, payload, (locked, tx) =>
-      this.linksService.linkPullRequest(locked, pullRequest, tx),
-    );
+    await this.link(event, payload, async (locked, tx) => {
+      const reviewItems: GithubReviewItem[] = [];
+      for (const pullRequest of pullRequests) {
+        reviewItems.push(...(await this.linksService.linkPullRequest(locked, pullRequest, tx)));
+      }
+      return reviewItems;
+    });
   }
 
   /** Koneksi berhenti jika Orbit tidak bisa membaca repositorinya lagi. */

@@ -1,5 +1,6 @@
 import { canMoveIssue } from '@orbit/contracts';
 import type { IssueStatus, PullRequestActivity } from '@orbit/contracts';
+import { isActivePullRequest } from './issue-signals.js';
 import type { WebhookPayload } from './webhook-payload.js';
 
 /** Kejadian di GitHub yang bisa memindahkan kartu. */
@@ -48,6 +49,8 @@ export function readTrigger(payload: WebhookPayload): AutomationTrigger | null {
       return payload.requestsChanges
         ? { type: 'changes_requested', pullRequest: String(payload.number) }
         : null;
+    // Checks hanya mengubah indikator.
+    case 'check_run':
     case 'installation':
       return null;
   }
@@ -91,7 +94,7 @@ export function decideMove(
  * setelah push memindahkan kartu ke In Progress.
  */
 export function decideAfterPush(context: AutomationContext): AutomationDecision {
-  const [pullRequest] = context.pullRequests.filter(isActive);
+  const [pullRequest] = context.pullRequests.filter(isActivePullRequest);
   if (!pullRequest) {
     return stay('belum ada PR aktif');
   }
@@ -112,7 +115,7 @@ function findBlocker(context: AutomationContext): string | undefined {
   if (!context.isActorAllowed) {
     return 'pelaku bukan anggota yang boleh mengubah issue';
   }
-  if (context.pullRequests.filter(isActive).length > 1) {
+  if (context.pullRequests.filter(isActivePullRequest).length > 1) {
     return 'ada lebih dari satu PR aktif';
   }
   if (context.lastManualMoveAt && context.lastManualMoveAt > context.occurredAt) {
@@ -133,11 +136,7 @@ function moveFrom(
 }
 
 function findActive({ pullRequests }: AutomationContext, key: string) {
-  return pullRequests.find((item) => item.key === key && isActive(item));
-}
-
-function isActive({ state }: Pick<PullRequestActivity, 'state'>): boolean {
-  return state === 'draft' || state === 'open';
+  return pullRequests.find((item) => item.key === key && isActivePullRequest(item));
 }
 
 function stay(why: string): AutomationDecision {

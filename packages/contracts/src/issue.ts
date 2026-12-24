@@ -123,7 +123,7 @@ export const issueTransitionSchema = z.object({
   toStatus: issueStatusSchema,
   /** Kosong jika alasannya berasal dari repositori yang tidak boleh dibaca pengguna. */
   reason: z.string(),
-  source: z.enum(['manual', 'sprint_start', 'sprint_close', 'github']),
+  source: z.enum(['manual', 'sprint_start', 'sprint_close', 'github', 'qa']),
   actor: personSchema,
   createdAt: z.iso.datetime(),
 });

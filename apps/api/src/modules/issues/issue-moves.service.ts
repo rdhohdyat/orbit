@@ -6,6 +6,7 @@ import { DATABASE } from '../../database/database.module.js';
 import type { Database, DatabaseExecutor } from '../../database/database.module.js';
 import type { ProjectAccess } from '../access/access.service.js';
 import { ProjectsRepository } from '../projects/projects.repository.js';
+import { QaRepository } from '../qa/qa.repository.js';
 import { placeCard } from './board-position.js';
 import { issueNotFoundError, versionConflictError } from './issue-errors.js';
 import { IssuesRepository } from './issues.repository.js';
@@ -29,6 +30,7 @@ export class IssueMovesService {
     @Inject(DATABASE) private readonly db: Database,
     private readonly projectsRepository: ProjectsRepository,
     private readonly issuesRepository: IssuesRepository,
+    private readonly qaRepository: QaRepository,
   ) {}
 
   /** Perpindahan yang dilakukan orang di papan. */
@@ -45,6 +47,9 @@ export class IssueMovesService {
       if (issue.version !== version) {
         throw versionConflictError();
       }
+      if (issue.status === 'review' && toStatus === 'done') {
+        await this.assertNoPendingQa(projectId, issueId, tx);
+      }
       return this.apply(
         { projectId, issue, toStatus, neighbors: input, actorId: userId, reason },
         tx,
@@ -52,8 +57,22 @@ export class IssueMovesService {
     });
   }
 
+  private async assertNoPendingQa(
+    projectId: string,
+    issueId: string,
+    executor: DatabaseExecutor,
+  ): Promise<void> {
+    const pending = await this.qaRepository.listPending({ projectId, issueId }, executor);
+    if (pending.size > 0) {
+      throw new AppError(409, {
+        code: 'QA_DECISION_REQUIRED',
+        message: 'Issue ini menunggu QA. Catat hasilnya di tab Development.',
+      });
+    }
+  }
+
   /**
-   * Inti perpindahan, dipakai papan dan otomatisasi GitHub. Pemanggil harus
+   * Inti perpindahan, dipakai papan, otomatisasi GitHub, dan QA. Pemanggil harus
    * sudah mengunci proyek di transaksi yang sama, agar posisi tetangga tidak
    * berubah di tengah perhitungan.
    */

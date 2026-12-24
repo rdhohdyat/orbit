@@ -15,6 +15,7 @@ export type ActivityPayload = ActivitySource &
     | { type: 'push'; branch: string; commits: PushedCommit[] }
     | { type: 'pull_request'; number: number; action: string | null }
     | { type: 'pull_request_review'; number: number; requestsChanges: boolean }
+    | { type: 'check_run'; headSha: string }
   );
 
 /** Bagian pesan yang disimpan untuk worker. Sisanya langsung dibuang. */
@@ -76,6 +77,8 @@ const reviewSchema = z.object({
   review: z.object({ state: z.string().optional(), submitted_at: timeSchema }),
 });
 
+const checkRunSchema = z.object({ check_run: z.object({ head_sha: z.string() }) });
+
 /** Event yang diminta dari GitHub. Event lain tidak disimpan. */
 const KNOWN_EVENTS = new Set([
   'push',
@@ -127,7 +130,10 @@ function readPayload(
     case 'installation':
     case 'installation_repositories':
       return { type: 'installation' };
-    // Checks baru dipakai saat ringkasannya ditampilkan.
+    case 'check_run': {
+      const { head_sha: headSha } = checkRunSchema.parse(body).check_run;
+      return { type: 'check_run', headSha, actorId, occurredAt: null };
+    }
     default:
       return null;
   }

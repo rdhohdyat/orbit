@@ -102,6 +102,20 @@ export class DevelopmentLinksService {
     if (!isSaved) {
       return [];
     }
+    if (pullRequest.checks) {
+      await this.linksRepository.replaceChecks(
+        { connectionId: connection.id, pullRequestNumber: number },
+        pullRequest.checks.map((check) => ({
+          checkRunId: check.id,
+          headSha: pullRequest.head.sha,
+          name: check.name,
+          status: check.status,
+          conclusion: check.conclusion,
+          url: check.html_url,
+        })),
+        executor,
+      );
+    }
     await this.eventsRepository.resolveReview(connection.id, pullRequest.html_url, executor);
 
     // Judul dan branch yang menunjuk issue berbeda dianggap ambigu.

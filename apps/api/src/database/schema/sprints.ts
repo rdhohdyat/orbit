@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  boolean,
   check,
   date,
   foreignKey,
@@ -62,6 +63,7 @@ export const sprintIssues = pgTable(
     addedAt: timestamp('added_at', { withTimezone: true }).notNull().defaultNow(),
     releasedAt: timestamp('released_at', { withTimezone: true }),
     finalStatus: issueStatus('final_status'),
+    finalAwaitingQa: boolean('final_awaiting_qa').notNull().default(false),
     issueCodeSnapshot: text('issue_code_snapshot'),
     issueTitleSnapshot: text('issue_title_snapshot'),
   },

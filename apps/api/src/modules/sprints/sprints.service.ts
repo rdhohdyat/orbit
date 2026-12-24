@@ -9,7 +9,9 @@ import type { ProjectAccess } from '../access/access.service.js';
 import { sprintNotActiveError } from '../issues/issue-errors.js';
 import { IssuesRepository } from '../issues/issues.repository.js';
 import { SprintIssuesRepository } from '../issues/sprint-issues.repository.js';
+import type { ReportRow } from '../issues/sprint-issues.repository.js';
 import { ProjectsRepository } from '../projects/projects.repository.js';
+import { QaRepository } from '../qa/qa.repository.js';
 import { SprintIssueMover } from './sprint-issue-mover.js';
 import { SprintsRepository } from './sprints.repository.js';
 
@@ -21,6 +23,7 @@ export class SprintsService {
     private readonly issuesRepository: IssuesRepository,
     private readonly sprintsRepository: SprintsRepository,
     private readonly sprintIssuesRepository: SprintIssuesRepository,
+    private readonly qaRepository: QaRepository,
     private readonly sprintIssueMover: SprintIssueMover,
   ) {}
 
@@ -134,7 +137,8 @@ export class SprintsService {
 
       // Hasil disimpan sebelum issue dipindahkan. Jika dibalik, laporan
       // mencatat Backlog untuk semua issue yang belum selesai.
-      await this.sprintIssuesRepository.saveFinalResults(sprintId, tx);
+      const pendingQa = await this.qaRepository.listPending({ projectId }, tx);
+      await this.sprintIssuesRepository.saveFinalResults(sprintId, [...pendingQa.keys()], tx);
       const current = await this.sprintIssuesRepository.listCurrent(sprintId, tx);
       await this.sprintIssueMover.move(
         {
@@ -162,7 +166,7 @@ export class SprintsService {
     const rows =
       sprint.status === 'closed'
         ? await this.sprintIssuesRepository.listFinal(sprintId)
-        : await this.sprintIssuesRepository.listCurrent(sprintId);
+        : await this.listCurrentRows(access.projectId, sprintId);
 
     const addedCount = rows.filter((row) => row.scope === 'added').length;
     const doneCount = rows.filter((row) => row.status === 'done').length;
@@ -173,10 +177,24 @@ export class SprintsService {
       doneCount,
       unfinishedCount: rows.length - doneCount,
       issues: rows
-        .map(({ code, title, scope, status }) => ({ code, title, scope, status }))
+        .map(({ code, title, scope, status, isAwaitingQa }) => ({
+          code,
+          title,
+          scope,
+          status,
+          isAwaitingQa,
+        }))
         // `numeric` menaruh TOK-9 sebelum TOK-10.
         .toSorted((a, b) => a.code.localeCompare(b.code, 'id', { numeric: true })),
     };
+  }
+
+  private async listCurrentRows(projectId: string, sprintId: string): Promise<ReportRow[]> {
+    const [rows, pendingQa] = await Promise.all([
+      this.sprintIssuesRepository.listCurrent(sprintId),
+      this.qaRepository.listPending({ projectId }),
+    ]);
+    return rows.map((row) => ({ ...row, isAwaitingQa: pendingQa.has(row.id) }));
   }
 
   /**

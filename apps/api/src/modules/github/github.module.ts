@@ -3,6 +3,7 @@ import { ENV } from '../../config/config.module.js';
 import { AccessModule } from '../access/access.module.js';
 import { IssuesModule } from '../issues/issues.module.js';
 import { ProjectsModule } from '../projects/projects.module.js';
+import { QaModule } from '../qa/qa.module.js';
 import { DevelopmentLinksRepository } from './development-links.repository.js';
 import { DevelopmentLinksService } from './development-links.service.js';
 import { GithubAccessService } from './github-access.service.js';
@@ -15,7 +16,9 @@ import { GithubTokensService } from './github-tokens.service.js';
 import { GithubClient } from './github.client.js';
 import { IssueDevelopmentController } from './issue-development.controller.js';
 import { IssueDevelopmentService } from './issue-development.service.js';
+import { IssueQaService } from './issue-qa.service.js';
 import { KanbanAutomationService } from './kanban-automation.service.js';
+import { ProjectActivityService } from './project-activity.service.js';
 import { RepositoryConnectionsController } from './repository-connections.controller.js';
 import { RepositoryConnectionsRepository } from './repository-connections.repository.js';
 import { RepositoryConnectionsService } from './repository-connections.service.js';
@@ -27,7 +30,7 @@ import { WebhooksController } from './webhooks.controller.js';
 import { WebhooksService } from './webhooks.service.js';
 
 @Module({
-  imports: [AccessModule, ProjectsModule, IssuesModule],
+  imports: [AccessModule, ProjectsModule, IssuesModule, QaModule],
   controllers: [
     GithubAccountsController,
     RepositoryConnectionsController,
@@ -46,6 +49,8 @@ import { WebhooksService } from './webhooks.service.js';
     RepositoryConnectionsService,
     RepositorySyncService,
     IssueDevelopmentService,
+    IssueQaService,
+    ProjectActivityService,
     WebhooksService,
     WebhookEventsRepository,
     WebhookQueue,
