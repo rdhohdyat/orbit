@@ -7,7 +7,7 @@ import {
   issueDevelopmentSchema,
   projectGithubSchema,
 } from '@orbit/contracts';
-import type { ConnectRepositoryInput } from '@orbit/contracts';
+import type { ConnectRepositoryInput, UpdateConnectionInput } from '@orbit/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { apiGet, apiSend, apiSendAndRead } from './api-client';
@@ -80,6 +80,16 @@ export function useConnectRepository() {
   return useMutation({
     mutationFn: (input: ConnectRepositoryInput) =>
       apiSendAndRead('POST', `${path}/connection`, input, projectGithubSchema),
+    onSuccess: (data) => queryClient.setQueryData(key, data),
+  });
+}
+
+export function useUpdateConnection() {
+  const { path, key } = useGithubScope();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: UpdateConnectionInput) =>
+      apiSendAndRead('PATCH', `${path}/connection`, input, projectGithubSchema),
     onSuccess: (data) => queryClient.setQueryData(key, data),
   });
 }

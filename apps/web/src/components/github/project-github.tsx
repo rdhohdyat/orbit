@@ -6,6 +6,7 @@ import { CircleX, RefreshCw } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
+import { AutomationSetting } from '@/components/github/automation-setting';
 import { ConnectRepository } from '@/components/github/connect-repository';
 import { FormError } from '@/components/form-message';
 import { DeniedReason } from '@/components/github/denied-reason';
@@ -134,6 +135,10 @@ function ConnectedRepository({ connection, canManage }: ConnectedRepositoryProps
       </div>
       {connection.access === 'granted' && connection.hasSyncFailed && <SyncFailedAlert />}
       {canManage && !isReadOnly && <SyncButton />}
+      <AutomationSetting
+        isEnabled={connection.isAutomationEnabled}
+        canChange={canManage && !isReadOnly}
+      />
       {connection.access === 'granted' && connection.needsReview.length > 0 && (
         <NeedsReview items={connection.needsReview} />
       )}
