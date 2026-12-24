@@ -24,6 +24,14 @@ function readHeader(init: RequestInit | undefined): string {
   return new Headers(init?.headers).get('Authorization')?.replace('Bearer ', '') ?? '';
 }
 
+/** Balasan kosong untuk review dan checks. */
+function readDetails(path: string): unknown {
+  if (path.endsWith('/check-runs')) {
+    return { total_count: 0, check_runs: [] };
+  }
+  return path.endsWith('/reviews') ? [] : undefined;
+}
+
 function pullRequest(repositoryId: number) {
   return {
     number: 1,
@@ -44,7 +52,7 @@ describe('GithubAppClient', () => {
     const stub = stubFetch((path) =>
       path.endsWith('/access_tokens')
         ? Response.json({ token: 'ghs_1' }, { status: 201 })
-        : Response.json(path.endsWith('/reviews') ? [] : pullRequest(42)),
+        : Response.json(readDetails(path) ?? pullRequest(42)),
     );
     expect(await client.findPullRequest(repository, 1)).toMatchObject({ title: 'TOK-42' });
 
@@ -66,14 +74,18 @@ describe('GithubAppClient', () => {
     expect(readHeader(pullCall?.[1])).toBe('ghs_1');
   });
 
-  it('PR terbuka dibaca bersama semua review-nya', async () => {
+  it('PR terbuka dibaca bersama semua review dan checks-nya', async () => {
     const review = { user: null, state: 'approved' };
+    const checkRun = { id: 1, name: 'tes', status: 'queued', conclusion: null, html_url: null };
     vi.stubGlobal(
       'fetch',
       vi.fn<typeof fetch>(async (input) => {
         const { pathname, searchParams } = new URL(String(input));
         if (pathname.endsWith('/access_tokens')) {
           return Response.json({ token: 'ghs_1' });
+        }
+        if (pathname.endsWith('/check-runs')) {
+          return Response.json({ total_count: 1, check_runs: [checkRun] });
         }
         if (pathname.endsWith('/reviews')) {
           return Response.json(Array(searchParams.get('page') === '1' ? 100 : 1).fill(review));
@@ -84,6 +96,7 @@ describe('GithubAppClient', () => {
     const found = await client.findPullRequest(repository, 1);
     expect(found?.reviews).toHaveLength(101);
     expect(found?.reviews[0]?.state).toBe('APPROVED');
+    expect(found?.checks).toEqual([checkRun]);
   });
 
   it('menolak PR dari repositori lain yang memakai nama yang sama', async () => {
@@ -108,8 +121,9 @@ describe('GithubAppClient', () => {
         if (url.pathname.endsWith('/access_tokens')) {
           return Response.json({ token: 'ghs_1' });
         }
-        if (url.pathname.endsWith('/reviews')) {
-          return Response.json([]);
+        const details = readDetails(url.pathname);
+        if (details) {
+          return Response.json(details);
         }
         requests.push(`${url.searchParams.get('state')} ${url.searchParams.get('page')}`);
         const start = (Number(url.searchParams.get('page')) - 1) * 100;

@@ -3,10 +3,47 @@ import { and, desc, eq, inArray, isNull, lte, ne, sql } from 'drizzle-orm';
 import type { GithubActivity, PullRequestActivity } from '@orbit/contracts';
 import { DATABASE } from '../../database/database.module.js';
 import type { Database, DatabaseExecutor } from '../../database/database.module.js';
-import { githubPullRequests, issueDevelopmentLinks, issues } from '../../database/schema/index.js';
+import {
+  githubPullRequests,
+  issueDevelopmentLinks,
+  issues,
+  pullRequestChecks,
+} from '../../database/schema/index.js';
+import { getCheckState, summarizeChecks } from './checks-summary.js';
 
 export type NewDevelopmentLink = typeof issueDevelopmentLinks.$inferInsert;
 type NewPullRequest = typeof githubPullRequests.$inferInsert;
+type NewCheck = typeof pullRequestChecks.$inferInsert;
+type LinkedPullRequest = PullRequestActivity & { issueId: string };
+
+interface CheckRow {
+  key: string;
+  name: string;
+  url: string | null;
+  status: string;
+  conclusion: string | null;
+}
+
+/** Hasil untuk commit lama tidak ikut, supaya tidak menutupi keadaan sekarang. */
+const latestChecks = sql<CheckRow[]>`(
+  select coalesce(
+    json_agg(
+      json_build_object(
+        'key', ${pullRequestChecks.checkRunId}::text,
+        'name', ${pullRequestChecks.name},
+        'url', ${pullRequestChecks.url},
+        'status', ${pullRequestChecks.status},
+        'conclusion', ${pullRequestChecks.conclusion}
+      )
+      order by ${pullRequestChecks.name}, ${pullRequestChecks.checkRunId}
+    ),
+    '[]'
+  )
+  from ${pullRequestChecks}
+  where ${pullRequestChecks.connectionId} = ${githubPullRequests.connectionId}
+    and ${pullRequestChecks.pullRequestNumber} = ${githubPullRequests.number}
+    and ${pullRequestChecks.headSha} = ${githubPullRequests.headSha}
+)`;
 
 @Injectable()
 export class DevelopmentLinksRepository {
@@ -36,18 +73,21 @@ export class DevelopmentLinksRepository {
       .limit(limit);
   }
 
-  listPullRequests(
-    { issueId, connectionId }: { issueId: string; connectionId: string },
+  /** PR yang tertaut, dari yang terbaru. Tanpa `issueId`, untuk semua issue. */
+  async listPullRequests(
+    { issueId, connectionId }: { issueId?: string; connectionId: string },
     executor: DatabaseExecutor = this.db,
-  ): Promise<PullRequestActivity[]> {
-    return executor
+  ): Promise<LinkedPullRequest[]> {
+    const rows = await executor
       .select({
+        issueId: issueDevelopmentLinks.issueId,
         key: issueDevelopmentLinks.externalKey,
         title: githubPullRequests.title,
         url: githubPullRequests.url,
         state: githubPullRequests.state,
         reviewState: githubPullRequests.reviewState,
         reviewers: githubPullRequests.reviewers,
+        checks: latestChecks,
       })
       .from(issueDevelopmentLinks)
       .innerJoin(
@@ -59,12 +99,55 @@ export class DevelopmentLinksRepository {
       )
       .where(
         and(
-          eq(issueDevelopmentLinks.issueId, issueId),
           eq(issueDevelopmentLinks.connectionId, connectionId),
           eq(issueDevelopmentLinks.type, 'pull_request'),
+          issueId ? eq(issueDevelopmentLinks.issueId, issueId) : undefined,
         ),
       )
       .orderBy(desc(githubPullRequests.number));
+
+    return rows.map(({ checks, ...row }) => {
+      const items = checks.map(({ status, conclusion, ...check }) => ({
+        ...check,
+        state: getCheckState(status, conclusion),
+      }));
+      return { ...row, checks: { state: summarizeChecks(items.map((item) => item.state)), items } };
+    });
+  }
+
+  /** Nomor PR yang masih berjalan dan commit terbarunya `headSha`. */
+  async listActiveNumbers(connectionId: string, headSha: string): Promise<number[]> {
+    const rows = await this.db
+      .select({ number: githubPullRequests.number })
+      .from(githubPullRequests)
+      .where(
+        and(
+          eq(githubPullRequests.connectionId, connectionId),
+          eq(githubPullRequests.headSha, headSha),
+          inArray(githubPullRequests.state, ['draft', 'open']),
+        ),
+      );
+    return rows.map((row) => row.number);
+  }
+
+  async replaceChecks(
+    pullRequest: Pick<NewCheck, 'connectionId' | 'pullRequestNumber'>,
+    checks: Omit<NewCheck, 'connectionId' | 'pullRequestNumber'>[],
+    executor: DatabaseExecutor,
+  ): Promise<void> {
+    await executor
+      .delete(pullRequestChecks)
+      .where(
+        and(
+          eq(pullRequestChecks.connectionId, pullRequest.connectionId),
+          eq(pullRequestChecks.pullRequestNumber, pullRequest.pullRequestNumber),
+        ),
+      );
+    if (checks.length > 0) {
+      await executor
+        .insert(pullRequestChecks)
+        .values(checks.map((check) => ({ ...pullRequest, ...check })));
+    }
   }
 
   /** Issue yang tertaut ke satu branch atau PR. Keduanya paling banyak punya satu. */

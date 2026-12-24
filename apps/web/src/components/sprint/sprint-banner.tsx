@@ -2,6 +2,7 @@
 
 import { CalendarDays } from 'lucide-react';
 import { IssueProgress } from '@/components/issue/issue-progress';
+import { SprintSignals } from '@/components/sprint/sprint-signals';
 import { SprintStatusBadge } from '@/components/sprint/sprint-status-badge';
 import { formatDateRange } from '@/lib/dates';
 import { useActiveSprint } from '@/lib/sprints';
@@ -29,6 +30,7 @@ export function SprintBanner() {
         </span>
         <IssueProgress issueCount={sprint.issueCount} doneCount={sprint.doneCount} />
       </div>
+      <SprintSignals />
     </section>
   );
 }

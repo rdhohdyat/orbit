@@ -93,11 +93,28 @@ const activitySchema = z.object({
 });
 export type GithubActivity = z.infer<typeof activitySchema>;
 
+export const checkStateSchema = z.enum(['failed', 'running', 'passed']);
+export type CheckState = z.infer<typeof checkStateSchema>;
+
+/** `none` berarti belum ada pemeriksaan untuk commit terbaru. */
+export const checksStateSchema = z.enum(['none', ...checkStateSchema.options]);
+export type ChecksState = z.infer<typeof checksStateSchema>;
+
+const checkSchema = z.object({
+  key: z.string(),
+  name: z.string(),
+  url: z.url().nullable(),
+  state: checkStateSchema,
+});
+export type PullRequestCheck = z.infer<typeof checkSchema>;
+
 const pullRequestActivitySchema = activitySchema.extend({
   state: pullRequestStateSchema,
   /** null jika belum ada keputusan, atau semua peninjaunya diminta meninjau ulang. */
   reviewState: reviewStateSchema.nullable(),
   reviewers: z.array(z.string()),
+  /** Hanya hasil untuk commit terbaru PR. */
+  checks: z.object({ state: checksStateSchema, items: z.array(checkSchema) }),
 });
 export type PullRequestActivity = z.infer<typeof pullRequestActivitySchema>;
 
@@ -109,7 +126,43 @@ export const issueDevelopmentSchema = projectGithubSchema.extend({
       /** Hanya beberapa commit terbaru. */
       commits: z.array(activitySchema),
       pullRequests: z.array(pullRequestActivitySchema),
+      /** Versi yang menunggu keputusan QA. */
+      pendingQa: z.object({ pullRequest: z.string(), testedSha: z.string() }).nullable(),
     })
     .nullable(),
 });
 export type IssueDevelopment = z.infer<typeof issueDevelopmentSchema>;
+
+export const submitQaSchema = z
+  .strictObject({
+    result: z.enum(['passed', 'failed']),
+    reason: z.string().trim().max(500, 'Alasan maksimal 500 karakter.').default(''),
+    /** Versi yang dilihat penguji. Ditolak jika sudah ada merge yang lebih baru. */
+    testedSha: z.string().min(1),
+    version: z.number().int().positive(),
+  })
+  .refine((input) => input.result === 'passed' || input.reason !== '', {
+    path: ['reason'],
+    message: 'Tulis alasan mengembalikan issue ini.',
+  });
+export type SubmitQaInput = z.infer<typeof submitQaSchema>;
+
+/** Hal yang perlu perhatian, dipakai sebagai filter papan sprint. */
+export const githubSignalSchema = z.enum([
+  'awaiting_review',
+  'changes_requested',
+  'checks_failed',
+  'awaiting_qa',
+]);
+export type GithubSignal = z.infer<typeof githubSignalSchema>;
+
+/** Ringkasan untuk kartu di papan. */
+export const issueGithubSchema = z.object({
+  issueId: z.uuid(),
+  /** PR yang masih berjalan, atau yang terbaru jika semuanya sudah selesai. */
+  pullRequest: pullRequestActivitySchema
+    .pick({ key: true, state: true, reviewState: true })
+    .extend({ checks: checksStateSchema }),
+  signals: z.array(githubSignalSchema),
+});
+export type IssueGithub = z.infer<typeof issueGithubSchema>;

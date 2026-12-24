@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { IssueStatus, SprintScope } from '@orbit/contracts';
-import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { DATABASE } from '../../database/database.module.js';
 import type { Database, DatabaseExecutor } from '../../database/database.module.js';
 import { issues, projects, sprintIssues, sprints } from '../../database/schema/index.js';
@@ -14,7 +14,9 @@ export interface SprintIssueRow {
   status: IssueStatus;
 }
 
-export type ReportRow = Pick<SprintIssueRow, 'code' | 'title' | 'scope' | 'status'>;
+export type ReportRow = Pick<SprintIssueRow, 'code' | 'title' | 'scope' | 'status'> & {
+  isAwaitingQa: boolean;
+};
 
 const code = sql<string>`${projects.key} || '-' || ${issues.number}`;
 
@@ -87,23 +89,29 @@ export class SprintIssuesRepository {
         title: sprintIssues.issueTitleSnapshot,
         scope: sprintIssues.scope,
         status: sprintIssues.finalStatus,
+        isAwaitingQa: sprintIssues.finalAwaitingQa,
       })
       .from(sprintIssues)
       .where(eq(sprintIssues.sprintId, sprintId));
 
-    return rows.map(({ code: savedCode, title, scope, status }) => {
+    return rows.map(({ code: savedCode, title, scope, status, isAwaitingQa }) => {
       if (savedCode === null || title === null || status === null) {
         throw new Error('Sprint tertutup tidak memiliki hasil akhir');
       }
-      return { code: savedCode, title, scope, status };
+      return { code: savedCode, title, scope, status, isAwaitingQa };
     });
   }
 
-  async saveFinalResults(sprintId: string, executor: DatabaseExecutor): Promise<void> {
+  async saveFinalResults(
+    sprintId: string,
+    awaitingQaIds: string[],
+    executor: DatabaseExecutor,
+  ): Promise<void> {
     await executor
       .update(sprintIssues)
       .set({
         finalStatus: sql`${issues.status}`,
+        finalAwaitingQa: inArray(issues.id, awaitingQaIds),
         issueCodeSnapshot: code,
         issueTitleSnapshot: sql`${issues.title}`,
       })

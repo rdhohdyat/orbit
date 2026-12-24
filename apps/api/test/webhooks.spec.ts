@@ -19,7 +19,7 @@ import { FakeGithub } from './fake-github.js';
 import { FakeWebhookQueue } from './fake-webhook-queue.js';
 import { linkGithub } from './github-fixtures.js';
 import { createClient, signUp } from './test-client.js';
-import { deliver, origin, pullRequestEvent, push } from './webhook-deliveries.js';
+import { deliver, pullRequestEvent, push } from './webhook-deliveries.js';
 import type { Delivery } from './webhook-deliveries.js';
 import { createProject, createWorkspace } from './workspace-fixtures.js';
 
@@ -149,17 +149,15 @@ describe('Webhook GitHub', () => {
       send.mockRestore();
     });
 
-    it('ping, tag, branch yang dihapus, dan checks tidak menghasilkan pekerjaan', async () => {
+    it('ping, tag, dan branch yang dihapus tidak menghasilkan pekerjaan', async () => {
       const { repository } = await createSetup();
       const { body } = push(repository, 'fix/TOK-42', []);
 
       await deliver(app, { event: 'ping', body: { zen: 'Halo' } }).expect(202);
       await deliver(app, { event: 'push', body: { ...body, deleted: true } }).expect(202);
       await deliver(app, { event: 'push', body: { ...body, ref: 'refs/tags/TOK-42' } });
-      await deliver(app, { event: 'check_run', body: origin(repository) }).expect(202);
       expect(queue.jobs).toEqual([]);
       expect((await findEvents(repository)).map((event) => event.status)).toEqual([
-        'ignored',
         'ignored',
         'ignored',
       ]);

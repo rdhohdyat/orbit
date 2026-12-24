@@ -33,6 +33,7 @@ export const transitionSource = pgEnum('issue_transition_source', [
   'sprint_start',
   'sprint_close',
   'github',
+  'qa',
 ]);
 
 export const issues = pgTable(

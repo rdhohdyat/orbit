@@ -2,6 +2,7 @@
 
 import type { IssueSummary } from '@orbit/contracts';
 import { Ellipsis } from 'lucide-react';
+import { CardGithub } from '@/components/github/card-github';
 import { Initials } from '@/components/initials';
 import { DueDate } from '@/components/issue/due-date';
 import { LabelBadge, PriorityBadge, TypeBadge } from '@/components/issue/issue-badges';
@@ -74,6 +75,7 @@ export function IssueCard({
           ))}
         </div>
       )}
+      <CardGithub issueId={issue.id} />
       {(issue.dueDate || issue.assignee) && (
         <div className="flex items-center justify-between gap-2 text-muted-foreground">
           <DueDate issue={issue} />

@@ -56,6 +56,8 @@ export const sprintReportSchema = z.object({
       title: z.string(),
       scope: sprintScopeSchema,
       status: issueStatusSchema,
+      /** Perbaikannya sudah digabung, tetapi belum ada keputusan QA. */
+      isAwaitingQa: z.boolean(),
     }),
   ),
 });

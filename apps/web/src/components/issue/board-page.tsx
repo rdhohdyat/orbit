@@ -8,7 +8,8 @@ import { IssueScreen } from '@/components/issue/issue-screen';
 import { IssueTable } from '@/components/issue/issue-table';
 import { ViewLink, ViewNav } from '@/components/view-link';
 import { useCurrentProject } from '@/lib/current-project';
-import { useHrefWith, useIssueFilters } from '@/lib/issue-url';
+import { useIssueGithub } from '@/lib/github';
+import { useGithubFilter, useHrefWith, useIssueFilters } from '@/lib/issue-url';
 import { useActiveSprint } from '@/lib/sprints';
 
 export function BoardPage() {
@@ -20,6 +21,8 @@ export function BoardPage() {
     !isReadOnly &&
     (!isSprintOnly || (activeSprint !== undefined && canManageSprints(workspace.role)));
   const isList = useSearchParams().get('view') === 'list';
+  const signal = useGithubFilter();
+  const { data: github = [] } = useIssueGithub();
   const viewHref = useHrefWith('view');
   const sprintHref = useHrefWith('sprint');
 
@@ -41,8 +44,14 @@ export function BoardPage() {
         </>
       }
     >
-      {(issues) =>
-        isList ? (
+      {(all) => {
+        const matching = new Set(
+          github
+            .filter((item) => signal && item.signals.includes(signal))
+            .map((item) => item.issueId),
+        );
+        const issues = signal ? all.filter((issue) => matching.has(issue.id)) : all;
+        return isList ? (
           <IssueTable issues={issues.filter((issue) => issue.status !== 'backlog')} />
         ) : (
           <IssueBoard
@@ -50,8 +59,8 @@ export function BoardPage() {
             canCreate={canCreate}
             newIssueSprintId={isSprintOnly ? (activeSprint?.id ?? null) : null}
           />
-        )
-      }
+        );
+      }}
     </IssueScreen>
   );
 }

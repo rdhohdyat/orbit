@@ -74,6 +74,11 @@ export function reviewEvent(repository: FakeRepository, state: string, submitted
   };
 }
 
+export function checkRunEvent(repository: FakeRepository, headSha: string) {
+  const check_run = { head_sha: headSha };
+  return { event: 'check_run', body: { ...origin(repository), action: 'completed', check_run } };
+}
+
 /** Tanpa pengirim, pesan dianggap berasal dari orang yang tidak dikenal. */
 export function sentBy(delivery: Delivery, githubUserId: number): Delivery {
   return { ...delivery, body: { ...delivery.body, sender: { id: githubUserId } } };

@@ -92,6 +92,7 @@ export class FakeGithub
       base: { repo: { id: repository.id } },
       requested_reviewers: [],
       reviews: [],
+      checks: changes.state === 'closed' ? null : [],
       ...changes,
     };
     this.pullRequests.set(`${repository.id}#${number}`, pullRequest);

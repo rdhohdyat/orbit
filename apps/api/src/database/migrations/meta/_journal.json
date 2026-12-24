@@ -71,6 +71,13 @@
       "when": 1798108468008,
       "tag": "0009_waktu_riwayat",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798109337181,
+      "tag": "0010_checks_qa",
+      "breakpoints": true
     }
   ]
 }

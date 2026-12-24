@@ -75,6 +75,9 @@ function ReportContent({ report }: { report: Report }) {
                   <td>{SPRINT_SCOPE_LABELS[issue.scope]}</td>
                   <td>
                     <StatusBadge status={issue.status} />
+                    {issue.isAwaitingQa && (
+                      <span className="block text-muted-foreground">Digabung, belum lolos QA</span>
+                    )}
                   </td>
                 </tr>
               ))}

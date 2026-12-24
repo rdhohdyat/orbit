@@ -6,16 +6,17 @@ import type {
   Issue,
   IssueDevelopment as Development,
   PullRequestActivity,
-  PullRequestState,
   ReviewState,
 } from '@orbit/contracts';
 import { GitBranch } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { CopyButton } from '@/components/copy-button';
+import { ChecksLabel } from '@/components/github/checks-label';
 import { DeniedReason } from '@/components/github/denied-reason';
 import { ExternalLink } from '@/components/github/external-link';
 import { LinkGithubButton } from '@/components/github/link-github-button';
+import { QaDecision } from '@/components/github/qa-decision';
 import { LastSynced, SyncFailedAlert } from '@/components/github/sync-status';
 import { QueryState } from '@/components/query-state';
 import { Badge } from '@/components/ui/badge';
@@ -23,13 +24,7 @@ import { Button } from '@/components/ui/button';
 import { suggestBranchName } from '@/lib/branch-name';
 import { useCurrentProject } from '@/lib/current-project';
 import { useIssueDevelopment } from '@/lib/github';
-
-const STATE_LABELS: Record<PullRequestState, string> = {
-  draft: 'Draft',
-  open: 'Terbuka',
-  closed: 'Ditutup',
-  merged: 'Digabung',
-};
+import { PULL_REQUEST_STATE_LABELS } from '@/lib/labels';
 
 const REVIEW_LABELS: Record<ReviewState, string> = {
   approved: 'Disetujui',
@@ -62,6 +57,7 @@ export function IssueDevelopment({ issue }: { issue: Issue }) {
             {connection.access === 'denied' && connection.reason === 'account_not_linked' && (
               <LinkGithubButton />
             )}
+            {activity?.pendingQa && <QaDecision issue={issue} pendingQa={activity.pendingQa} />}
             <BranchSuggestion issue={issue} />
             {activity && <Activity activity={activity} code={issue.code} />}
           </div>
@@ -164,7 +160,7 @@ function ActivityList<T extends GithubActivity>({ title, items, children }: Acti
 }
 
 function PullRequest({ pullRequest }: { pullRequest: PullRequestActivity }) {
-  const { key, title, url, state, reviewState, reviewers } = pullRequest;
+  const { key, title, url, state, reviewState, reviewers, checks } = pullRequest;
   return (
     <div className="space-y-1">
       <div className="flex items-center gap-3">
@@ -172,10 +168,35 @@ function PullRequest({ pullRequest }: { pullRequest: PullRequestActivity }) {
           #{key} {title}
         </ExternalLink>
         {reviewState && <Badge variant="outline">{REVIEW_LABELS[reviewState]}</Badge>}
-        <Badge variant="secondary">{STATE_LABELS[state]}</Badge>
+        <Badge variant="secondary">{PULL_REQUEST_STATE_LABELS[state]}</Badge>
       </div>
       {reviewers.length > 0 && (
         <p className="text-muted-foreground">Diminta meninjau: {reviewers.join(', ')}</p>
+      )}
+      {(checks.items.length > 0 || state === 'draft' || state === 'open') && (
+        <Checks checks={checks} />
+      )}
+    </div>
+  );
+}
+
+/** Hanya yang belum lulus yang disebut namanya, karena itu yang perlu ditindaklanjuti. */
+function Checks({ checks: { state, items } }: Pick<PullRequestActivity, 'checks'>) {
+  const unfinished = items.filter((item) => item.state !== 'passed');
+  return (
+    <div className="space-y-1">
+      <ChecksLabel state={state} />
+      {unfinished.length > 0 && (
+        <ul className="space-y-1 pl-5.5">
+          {unfinished.map((item) => (
+            <li key={item.key}>
+              {item.url ? <ExternalLink href={item.url}>{item.name}</ExternalLink> : item.name}{' '}
+              <span className="text-muted-foreground">
+                ({item.state === 'failed' ? 'gagal' : 'berjalan'})
+              </span>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );

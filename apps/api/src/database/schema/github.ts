@@ -12,6 +12,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
@@ -184,6 +185,64 @@ export const issueDevelopmentLinks = pgTable(
       name: 'issue_development_links_connection_fk',
       columns: [table.connectionId],
       foreignColumns: [repositoryConnections.id],
+    }).onDelete('cascade'),
+  ],
+);
+
+/** Hasil CI. Seluruh isinya diganti setiap kali PR-nya dibaca ulang dari GitHub. */
+export const pullRequestChecks = pgTable(
+  'pull_request_checks',
+  {
+    connectionId: uuid('connection_id').notNull(),
+    pullRequestNumber: integer('pull_request_number').notNull(),
+    /** ID dari GitHub. Namanya bisa kembar jika berasal dari aplikasi berbeda. */
+    checkRunId: bigint('check_run_id', { mode: 'number' }).notNull(),
+    headSha: text('head_sha').notNull(),
+    name: text('name').notNull(),
+    status: text('status').notNull(),
+    conclusion: text('conclusion'),
+    url: text('url'),
+  },
+  (table) => [
+    // Diberi nama sendiri karena nama bawaannya melebihi batas PostgreSQL.
+    primaryKey({
+      name: 'pull_request_checks_pk',
+      columns: [table.connectionId, table.pullRequestNumber, table.checkRunId],
+    }),
+    foreignKey({
+      name: 'pull_request_checks_pull_request_fk',
+      columns: [table.connectionId, table.pullRequestNumber],
+      foreignColumns: [githubPullRequests.connectionId, githubPullRequests.number],
+    }).onDelete('cascade'),
+  ],
+);
+
+export const qaResult = pgEnum('qa_result', ['passed', 'failed']);
+
+/** Keputusan penguji untuk satu versi. Versi yang sama hanya diputuskan sekali. */
+export const qaResults = pgTable(
+  'qa_results',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    issueId: uuid('issue_id')
+      .notNull()
+      .references(() => issues.id, { onDelete: 'cascade' }),
+    connectionId: uuid('connection_id').notNull(),
+    pullRequestNumber: integer('pull_request_number').notNull(),
+    testedSha: text('tested_sha').notNull(),
+    result: qaResult('result').notNull(),
+    reason: text('reason').notNull().default(''),
+    actorId: uuid('actor_id')
+      .notNull()
+      .references(() => users.id),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique('qa_results_once_per_version').on(table.issueId, table.testedSha),
+    foreignKey({
+      name: 'qa_results_pull_request_fk',
+      columns: [table.connectionId, table.pullRequestNumber],
+      foreignColumns: [githubPullRequests.connectionId, githubPullRequests.number],
     }).onDelete('cascade'),
   ],
 );

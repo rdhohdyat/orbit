@@ -4,6 +4,7 @@ import type { ProjectAccess } from '../access/access.service.js';
 import { issueNotFoundError } from '../issues/issue-errors.js';
 import { IssuesRepository } from '../issues/issues.repository.js';
 import { IssuesService } from '../issues/issues.service.js';
+import { QaRepository } from '../qa/qa.repository.js';
 import { DevelopmentLinksRepository } from './development-links.repository.js';
 import { RepositoryConnectionsService } from './repository-connections.service.js';
 
@@ -20,6 +21,7 @@ export class IssueDevelopmentService {
     private readonly issuesService: IssuesService,
     private readonly connectionsService: RepositoryConnectionsService,
     private readonly linksRepository: DevelopmentLinksRepository,
+    private readonly qaRepository: QaRepository,
   ) {}
 
   async get(access: ProjectAccess, issueId: string): Promise<IssueDevelopment> {
@@ -32,12 +34,24 @@ export class IssueDevelopmentService {
     }
 
     const target = { issueId, connectionId: readableId };
-    const [branches, commits, pullRequests] = await Promise.all([
+    const [branches, commits, pullRequests, pendingQa] = await Promise.all([
       this.linksRepository.listActivity(target, 'branch', MAX_BRANCHES),
       this.linksRepository.listActivity(target, 'commit', MAX_COMMITS),
       this.linksRepository.listPullRequests(target),
+      this.qaRepository.listPending({ projectId: access.projectId, issueId }),
     ]);
-    return { ...github, activity: { branches, commits, pullRequests } };
+    const qa = pendingQa.get(issueId);
+    return {
+      ...github,
+      activity: {
+        branches,
+        commits,
+        pullRequests,
+        pendingQa: qa
+          ? { pullRequest: String(qa.pullRequestNumber), testedSha: qa.testedSha }
+          : null,
+      },
+    };
   }
 
   /**

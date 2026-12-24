@@ -127,6 +127,7 @@ describe('Panel Development dan sinkron ulang', () => {
         branches: [],
         commits: [],
         pullRequests: [],
+        pendingQa: null,
       });
     });
 
@@ -152,6 +153,7 @@ describe('Panel Development dan sinkron ulang', () => {
         [
           firstUrl,
           `${projectUrl}/github`,
+          `${projectUrl}/github/issues`,
           `${projectUrl}/issues`,
           `${projectUrl}/issues/by-number/1`,
           `${issue}/transitions`,
