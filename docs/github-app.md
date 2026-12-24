@@ -63,4 +63,4 @@ Di halaman aplikasi, buka **Install App**, pilih akun Anda, lalu pilih repositor
 5. Buka issue itu, lalu pilih tab **Development**. Branch dan commit Anda tampil di sana.
 6. Untuk mencoba kartu yang berpindah sendiri, klik **Nyalakan** di bagian **Otomatisasi papan** pada pengaturan proyek. Pindahkan issue ke Todo, lalu push lagi. Muat ulang papannya, dan kartunya sudah di In Progress.
 
-Jika kosong, buka **Advanced › Recent Deliveries** di halaman GitHub App. Jawaban `202` berarti pesannya sampai. Lihat juga kolom `status` di tabel `webhook_events`.
+Jika kosong, buka **Advanced › Recent Deliveries** di halaman GitHub App. Jawaban `202` berarti pesannya sampai. Gejala lain dan cara mengatasinya ada di [Memulihkan koneksi GitHub](pemulihan-github.md).

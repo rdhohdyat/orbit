@@ -53,7 +53,7 @@ Masuk dengan salah satu akun demo. Password semuanya `orbit-demo`.
 
 Untuk mencoba pendaftaran, buat akun di http://localhost:3000/register, lalu buka tautan verifikasinya di http://localhost:8025.
 
-Fitur GitHub nonaktif sampai kredensialnya diisi. Caranya ada di [Menyiapkan GitHub App](docs/github-app.md).
+Fitur GitHub nonaktif sampai kredensialnya diisi. Caranya ada di [Menyiapkan GitHub App](docs/github-app.md). Jika koneksinya bermasalah, ikuti [Memulihkan koneksi GitHub](docs/pemulihan-github.md).
 
 ## Struktur
 
