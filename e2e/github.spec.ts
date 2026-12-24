@@ -39,6 +39,7 @@ async function mockGithub(
       needsReview: [],
       lastSyncedAt: null,
       hasSyncFailed: false,
+      isAutomationEnabled: false,
     };
     return route.fulfill({
       status: 201,
@@ -78,7 +79,11 @@ test('tanpa akun GitHub, pengguna diarahkan ke halaman izin GitHub', async ({ pa
   const project = await createProjectWithIssues(page, []);
   await mockGithub(page, {
     login: null,
-    connection: { access: 'denied', reason: 'account_not_linked' },
+    connection: {
+      access: 'denied',
+      isAutomationEnabled: false,
+      reason: 'account_not_linked',
+    },
   });
   await page.route('https://github.com/**', (route) => route.fulfill({ body: 'Izin GitHub' }));
   await page.route('**/api/github/authorize', (route) => {
@@ -125,6 +130,7 @@ test('koneksi yang dicabut dan kode ambigu dijelaskan kepada Owner', async ({ pa
     defaultBranch: 'main',
     lastSyncedAt: '2026-12-20T03:00:00.000Z',
     hasSyncFailed: true,
+    isAutomationEnabled: false,
     needsReview: [{ type: 'pull_request', title: 'UJI-1 dan UJI-2', url: `${url}/pull/7` }],
   };
   state.connection = connection;
@@ -168,6 +174,7 @@ test('tab Development menampilkan aktivitas tanpa membuang isian Detail', async 
           needsReview: [],
           lastSyncedAt: '2026-12-20T03:00:00.000Z',
           hasSyncFailed: false,
+          isAutomationEnabled: false,
         },
         isRevoked: false,
         activity: {
@@ -178,7 +185,8 @@ test('tab Development menampilkan aktivitas tanpa membuang isian Detail', async 
               key: '128',
               title: 'UJI-1 Tombol bayar',
               url: `${url}/pull/128`,
-              state: 'merged',
+              state: 'open',
+              reviewState: 'changes_requested',
               reviewers: ['rani-dev'],
             },
           ],
@@ -192,7 +200,8 @@ test('tab Development menampilkan aktivitas tanpa membuang isian Detail', async 
 
   await expect(panel).toContainText('chore/UJI-1-tombol-bayar-klik-ganda');
   await expect(panel).toContainText('b82c3df');
-  await expect(panel).toContainText('Digabung');
+  await expect(panel).toContainText('Perlu revisi');
+  await expect(panel).toContainText('Terbuka');
   await expect(panel).toContainText('Diminta meninjau: rani-dev');
   await expect(panel.getByRole('link', { name: '#128 UJI-1 Tombol bayar' })).toHaveAttribute(
     'href',
@@ -201,4 +210,48 @@ test('tab Development menampilkan aktivitas tanpa membuang isian Detail', async 
 
   await panel.getByRole('tab', { name: 'Detail' }).click();
   await expect(panel.getByLabel('Judul')).toHaveValue('Judul baru');
+});
+
+test('Owner menyalakan otomatisasi, dan riwayat menyebut asal perpindahannya', async ({ page }) => {
+  await signInAsDemo(page, 'rani@orbit.test');
+  const project = await createProjectWithIssues(page, [{ title: 'Tombol bayar' }]);
+  const connection = {
+    access: 'denied',
+    reason: 'account_not_linked',
+    isAutomationEnabled: false,
+  };
+  await mockGithub(page, { login: null, connection });
+  await page.route('**/github/connection', (route) => {
+    const { isAutomationEnabled } = route.request().postDataJSON();
+    return route.fulfill({
+      json: { connection: { ...connection, isAutomationEnabled }, isRevoked: false },
+    });
+  });
+  await page.goto(`${project}/settings`);
+  const section = page.getByRole('region', { name: /^Otomatisasi papan/ });
+  await expect(section).toContainText('Otomatisasi papan: mati');
+  await section.getByRole('button', { name: 'Nyalakan' }).click();
+  await expect(section).toContainText('Otomatisasi papan: aktif');
+  await section.getByRole('button', { name: 'Matikan' }).click();
+  await expect(section).toContainText('Otomatisasi papan: mati');
+
+  await page.route('**/issues/*/transitions', (route) =>
+    route.fulfill({
+      json: [
+        {
+          id: '0b7e7a52-6a5c-4a43-9f0c-0d5f5b1f2a11',
+          fromStatus: 'in_progress',
+          toStatus: 'review',
+          source: 'github',
+          reason: '',
+          actor: { id: '0b7e7a52-6a5c-4a43-9f0c-0d5f5b1f2a12', name: 'Rani Dewi' },
+          createdAt: '2026-12-20T03:00:00.000Z',
+        },
+      ],
+    }),
+  );
+  await page.goto(`${project}/board?issue=UJI-1`);
+  const panel = page.getByRole('complementary', { name: 'Detail UJI-1' });
+  await expect(panel).toContainText('Diperbarui otomatis dari GitHub');
+  await expect(panel).not.toContainText('Alasan:');
 });
