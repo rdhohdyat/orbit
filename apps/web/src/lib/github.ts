@@ -4,6 +4,7 @@ import {
   availableRepositorySchema,
   githubAccountSchema,
   githubAuthorizationSchema,
+  issueDevelopmentSchema,
   projectGithubSchema,
 } from '@orbit/contracts';
 import type { ConnectRepositoryInput } from '@orbit/contracts';
@@ -44,8 +45,10 @@ export function useUnlinkGithub(onUnlinked: () => void) {
 
 function useGithubScope() {
   const { workspace, project } = useCurrentProject();
+  const projectPath = `/api/workspaces/${workspace.id}/projects/${project.id}`;
   return {
-    path: `/api/workspaces/${workspace.id}/projects/${project.id}/github`,
+    projectPath,
+    path: `${projectPath}/github`,
     key: [...workspaceKey(workspace.id), 'projects', project.id, 'github'] as const,
   };
 }
@@ -53,6 +56,14 @@ function useGithubScope() {
 export function useProjectGithub() {
   const { path, key } = useGithubScope();
   return useQuery({ queryKey: key, queryFn: () => apiGet(path, projectGithubSchema) });
+}
+
+export function useIssueDevelopment(issueId: string) {
+  const { projectPath, key } = useGithubScope();
+  return useQuery({
+    queryKey: [...key, 'development', issueId],
+    queryFn: () => apiGet(`${projectPath}/issues/${issueId}/development`, issueDevelopmentSchema),
+  });
 }
 
 export function useAvailableRepositories() {
@@ -70,6 +81,16 @@ export function useConnectRepository() {
     mutationFn: (input: ConnectRepositoryInput) =>
       apiSendAndRead('POST', `${path}/connection`, input, projectGithubSchema),
     onSuccess: (data) => queryClient.setQueryData(key, data),
+  });
+}
+
+export function useSyncRepository() {
+  const { path, key } = useGithubScope();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => apiSend('POST', `${path}/sync`),
+    // Juga saat gagal, karena kegagalannya ikut ditampilkan.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
   });
 }
 

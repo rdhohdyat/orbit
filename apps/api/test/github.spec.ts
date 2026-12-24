@@ -212,6 +212,8 @@ describe('GitHub', () => {
       await connect(member.client, setup.projectUrl, setup.repository).expect(403);
       const { body } = await connect(admin.client, setup.projectUrl, setup.repository).expect(201);
       expect(body.connection).toEqual({
+        lastSyncedAt: expect.any(String),
+        hasSyncFailed: false,
         access: 'granted',
         fullName: setup.repository.full_name,
         url: `https://github.com/${setup.repository.full_name}`,

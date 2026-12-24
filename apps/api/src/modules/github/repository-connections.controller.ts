@@ -29,6 +29,12 @@ export class RepositoryConnectionsController {
     return this.connectionsService.connect(access, input);
   }
 
+  @Post('sync')
+  @HttpCode(200)
+  sync(@CurrentProject() access: ProjectAccess): Promise<ProjectGithub> {
+    return this.connectionsService.sync(access);
+  }
+
   @Delete('connection')
   @HttpCode(204)
   disconnect(@CurrentProject() access: ProjectAccess): Promise<void> {

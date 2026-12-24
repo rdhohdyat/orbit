@@ -13,10 +13,12 @@ import { assertAllowed, assertNotArchived } from '../access/access.service.js';
 import type { ProjectAccess } from '../access/access.service.js';
 import { ProjectsRepository } from '../projects/projects.repository.js';
 import { GithubAccessService } from './github-access.service.js';
+import { githubUnavailableError } from './github-errors.js';
 import { GithubTokensService } from './github-tokens.service.js';
 import { GithubClient } from './github.client.js';
 import type { GithubRepository } from './github.client.js';
 import { RepositoryConnectionsRepository } from './repository-connections.repository.js';
+import { RepositorySyncService } from './repository-sync.service.js';
 import { WebhookEventsRepository } from './webhook-events.repository.js';
 
 @Injectable()
@@ -26,30 +28,45 @@ export class RepositoryConnectionsService {
     private readonly projectsRepository: ProjectsRepository,
     private readonly connectionsRepository: RepositoryConnectionsRepository,
     private readonly eventsRepository: WebhookEventsRepository,
+    private readonly syncService: RepositorySyncService,
     private readonly accessService: GithubAccessService,
     private readonly tokensService: GithubTokensService,
     private readonly githubClient: GithubClient,
   ) {}
 
-  async get({ userId, projectId, role }: ProjectAccess): Promise<ProjectGithub> {
+  async get(access: ProjectAccess): Promise<ProjectGithub> {
+    return (await this.read(access)).github;
+  }
+
+  /** `readableId` hanya diisi jika pengguna boleh membaca repositorinya di GitHub. */
+  async read({
+    userId,
+    projectId,
+    role,
+  }: ProjectAccess): Promise<{ github: ProjectGithub; readableId?: string }> {
     const connection = await this.connectionsRepository.findLatest(projectId);
     if (connection?.status !== 'active') {
-      return { connection: null, isRevoked: connection?.status === 'revoked' };
+      return { github: { connection: null, isRevoked: connection?.status === 'revoked' } };
     }
 
     const access = await this.accessService.check(userId, connection);
-    const visible: RepositoryConnection = access.isGranted
-      ? {
-          access: 'granted',
-          fullName: connection.fullName,
-          url: `https://github.com/${connection.fullName}`,
-          defaultBranch: connection.defaultBranch,
-          needsReview: canManageRepositories(role)
-            ? await this.eventsRepository.listReviewItems(connection.id)
-            : [],
-        }
-      : { access: 'denied', reason: access.reason };
-    return { connection: visible, isRevoked: false };
+    if (!access.isGranted) {
+      return {
+        github: { connection: { access: 'denied', reason: access.reason }, isRevoked: false },
+      };
+    }
+    const visible: RepositoryConnection = {
+      access: 'granted',
+      fullName: connection.fullName,
+      url: `https://github.com/${connection.fullName}`,
+      defaultBranch: connection.defaultBranch,
+      lastSyncedAt: connection.lastSyncedAt?.toISOString() ?? null,
+      hasSyncFailed: connection.lastError !== null,
+      needsReview: canManageRepositories(role)
+        ? await this.eventsRepository.listReviewItems(connection.id)
+        : [],
+    };
+    return { github: { connection: visible, isRevoked: false }, readableId: connection.id };
   }
 
   /** Repositori yang boleh dihubungkan pengguna: ia harus admin di GitHub. */
@@ -82,7 +99,7 @@ export class RepositoryConnectionsService {
     assertNotArchived(projectStatus);
     const repository = await this.requireOwnRepository(userId, input);
 
-    await this.db.transaction(async (tx) => {
+    const connection = await this.db.transaction(async (tx) => {
       await this.projectsRepository.lockActive(projectId, tx);
       if (await this.connectionsRepository.findActive(projectId, tx)) {
         throw new AppError(409, {
@@ -90,7 +107,7 @@ export class RepositoryConnectionsService {
           message: 'Proyek ini sudah terhubung ke repositori. Putuskan dulu koneksinya.',
         });
       }
-      const isCreated = await this.connectionsRepository.create(
+      const created = await this.connectionsRepository.create(
         {
           projectId,
           installationId: input.installationId,
@@ -100,14 +117,28 @@ export class RepositoryConnectionsService {
         },
         tx,
       );
-      if (!isCreated) {
+      if (!created) {
         // Jangan menyebut proyek atau workspace yang memakainya.
         throw new AppError(409, {
           code: 'REPOSITORY_ALREADY_CONNECTED',
           message: 'Repositori ini sudah terhubung ke proyek lain di Orbit.',
         });
       }
+      return created;
     });
+    // Mengambil PR yang sudah ada. Jika gagal, koneksinya tetap berlaku dan
+    // pengguna bisa menyinkronkan ulang.
+    await this.syncService.sync(connection);
+    return this.get(access);
+  }
+
+  async sync(access: ProjectAccess): Promise<ProjectGithub> {
+    assertAllowed(canManageRepositories(access.role));
+    assertNotArchived(access.projectStatus);
+    const connection = await this.connectionsRepository.findActive(access.projectId);
+    if (connection && !(await this.syncService.sync(connection))) {
+      throw githubUnavailableError();
+    }
     return this.get(access);
   }
 

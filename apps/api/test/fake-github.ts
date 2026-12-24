@@ -6,6 +6,7 @@ import {
 import type {
   GithubAppClient,
   GithubPullRequest,
+  InstalledRepository,
 } from '../src/modules/github/github-app.client.js';
 import type {
   GithubClient,
@@ -104,11 +105,23 @@ export class FakeGithub
     return this.pullRequests.get(`${repositoryId}#${number}`);
   }
 
-  async listRepositoryIds(installationId: number): Promise<number[]> {
+  async listPullRequests(
+    { repositoryId }: { repositoryId: number },
+    since: Date | null,
+  ): Promise<GithubPullRequest[]> {
+    this.assertUp();
+    return [...this.pullRequests.values()].filter(
+      (item) =>
+        item.base.repo.id === repositoryId &&
+        (item.state === 'open' || (since !== null && item.updated_at >= since)),
+    );
+  }
+
+  async listInstalledRepositories(installationId: number): Promise<InstalledRepository[]> {
     this.assertUp();
     return this.repositories
       .filter((repository) => repository.installationId === installationId)
-      .map((repository) => repository.id);
+      .map(({ id, full_name }) => ({ id, full_name, default_branch: 'main' }));
   }
 
   async exchangeCode(code: string): Promise<GithubTokens> {

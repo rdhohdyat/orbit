@@ -1,4 +1,4 @@
-import { createHmac, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -13,60 +13,17 @@ import {
 } from '../src/database/schema/index.js';
 import { WebhookQueue } from '../src/modules/github/webhook-queue.js';
 import type { MailMessage } from '../src/modules/mail/mail.service.js';
-import { WEBHOOK_SECRET, createTestApp } from './create-test-app.js';
+import { createTestApp } from './create-test-app.js';
 import type { TestApp } from './create-test-app.js';
 import { FakeGithub } from './fake-github.js';
 import { FakeWebhookQueue } from './fake-webhook-queue.js';
 import { createClient, signUp } from './test-client.js';
 import type { TestClient } from './test-client.js';
+import { deliver, origin, pullRequestEvent, push } from './webhook-deliveries.js';
+import type { Delivery } from './webhook-deliveries.js';
 import { createProject, createWorkspace } from './workspace-fixtures.js';
 
 type FakeRepository = ReturnType<FakeGithub['addRepository']>;
-
-interface Delivery {
-  event: string;
-  body: object;
-  id?: string;
-  signature?: string;
-}
-
-/** Dikirim tanpa Origin dan cookie, sama seperti GitHub. */
-function deliver(app: TestApp, { event, body, id = randomUUID(), signature }: Delivery) {
-  // Spasi tambahan membuktikan bahwa yang diperiksa adalah byte aslinya.
-  const content = JSON.stringify(body, null, 3);
-  const hash = createHmac('sha256', WEBHOOK_SECRET).update(content).digest('hex');
-  return request(app.getHttpServer())
-    .post('/api/webhooks/github')
-    .set('Content-Type', 'application/json')
-    .set('X-GitHub-Event', event)
-    .set('X-GitHub-Delivery', id)
-    .set('X-Hub-Signature-256', signature ?? `sha256=${hash}`)
-    .send(content);
-}
-
-function origin(repository: FakeRepository) {
-  return { installation: { id: repository.installationId }, repository: { id: repository.id } };
-}
-
-function push(repository: FakeRepository, branch: string, messages: string[], distinct = true) {
-  return {
-    event: 'push',
-    body: {
-      ...origin(repository),
-      ref: `refs/heads/${branch}`,
-      deleted: false,
-      commits: messages.map((message) => {
-        const id = randomUUID();
-        const url = `https://github.com/${repository.full_name}/commit/${id}`;
-        return { id, message, url, timestamp: '2026-12-01T10:00:00+07:00', distinct };
-      }),
-    },
-  };
-}
-
-function pullRequestEvent(repository: FakeRepository, number = 1) {
-  return { event: 'pull_request', body: { ...origin(repository), action: 'edited', number } };
-}
 
 describe('Webhook GitHub', () => {
   const mailbox: MailMessage[] = [];

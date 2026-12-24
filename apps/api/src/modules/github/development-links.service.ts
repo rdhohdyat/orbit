@@ -91,7 +91,7 @@ export class DevelopmentLinksService {
         state: getState(pullRequest),
         headBranch: pullRequest.head.ref,
         headSha: pullRequest.head.sha,
-        mergeCommitSha: pullRequest.merge_commit_sha,
+        mergeCommitSha: pullRequest.merge_commit_sha ?? undefined,
         reviewers: pullRequest.requested_reviewers.map((reviewer) => reviewer.login),
         mergedAt: pullRequest.merged_at,
         githubUpdatedAt: pullRequest.updated_at,
