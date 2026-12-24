@@ -1,4 +1,6 @@
 import type {
+  GithubSignal,
+  PullRequestState,
   IssuePriority,
   IssueStatus,
   IssueType,
@@ -57,6 +59,21 @@ export const TRANSITION_SOURCE_LABELS: Record<IssueTransition['source'], string 
   sprint_start: 'Sprint dimulai',
   sprint_close: 'Sprint ditutup',
   github: 'Diperbarui otomatis dari GitHub',
+  qa: 'Keputusan QA',
+};
+
+export const PULL_REQUEST_STATE_LABELS: Record<PullRequestState, string> = {
+  draft: 'Draft',
+  open: 'Terbuka',
+  closed: 'Ditutup',
+  merged: 'Digabung',
+};
+
+export const GITHUB_SIGNAL_LABELS: Record<GithubSignal, string> = {
+  awaiting_review: 'Menunggu review',
+  changes_requested: 'Perlu revisi',
+  checks_failed: 'Checks gagal',
+  awaiting_qa: 'Menunggu QA',
 };
 
 export const SPRINT_STATUS_LABELS: Record<SprintStatus, string> = {

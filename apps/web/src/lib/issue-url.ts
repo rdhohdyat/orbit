@@ -1,7 +1,7 @@
 'use client';
 
-import { listIssuesQuerySchema } from '@orbit/contracts';
-import type { IssueSearchResult, ListIssuesQuery } from '@orbit/contracts';
+import { githubSignalSchema, listIssuesQuerySchema } from '@orbit/contracts';
+import type { GithubSignal, IssueSearchResult, ListIssuesQuery } from '@orbit/contracts';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { toSearchParams } from './issues';
 
@@ -17,7 +17,7 @@ export function useIssueFilters() {
 
   function setFilters(next: ListIssuesQuery) {
     const params = toSearchParams(next);
-    for (const name of ['view', 'issue', 'sprint']) {
+    for (const name of ['view', 'issue', 'sprint', 'github']) {
       const value = searchParams.get(name);
       if (value) {
         params.set(name, value);
@@ -30,6 +30,11 @@ export function useIssueFilters() {
     filters: parsed.success ? parsed.data : listIssuesQuerySchema.parse({}),
     setFilters,
   };
+}
+
+/** Saringan dari angka di spanduk sprint. */
+export function useGithubFilter(): GithubSignal | null {
+  return githubSignalSchema.safeParse(useSearchParams().get('github')).data ?? null;
 }
 
 /** Membuka issue di proyeknya, dari halaman mana pun di workspace. */
