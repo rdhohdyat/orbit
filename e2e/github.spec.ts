@@ -188,8 +188,16 @@ test('tab Development menampilkan aktivitas tanpa membuang isian Detail', async 
               state: 'open',
               reviewState: 'changes_requested',
               reviewers: ['rani-dev'],
+              checks: {
+                state: 'failed',
+                items: [
+                  { key: '1', name: 'lint', url: null, state: 'passed' },
+                  { key: '2', name: 'tes', url: `${url}/runs/2`, state: 'failed' },
+                ],
+              },
             },
           ],
+          pendingQa: null,
         },
       },
     }),
@@ -202,6 +210,9 @@ test('tab Development menampilkan aktivitas tanpa membuang isian Detail', async 
   await expect(panel).toContainText('b82c3df');
   await expect(panel).toContainText('Perlu revisi');
   await expect(panel).toContainText('Terbuka');
+  await expect(panel).toContainText('Checks gagal');
+  await expect(panel).toContainText('tes (gagal)');
+  await expect(panel).not.toContainText('lint');
   await expect(panel).toContainText('Diminta meninjau: rani-dev');
   await expect(panel.getByRole('link', { name: '#128 UJI-1 Tombol bayar' })).toHaveAttribute(
     'href',
