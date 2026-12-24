@@ -14,6 +14,8 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
+import type { AnyPgColumn } from 'drizzle-orm/pg-core';
+import { webhookEvents } from './github.js';
 import { projects } from './projects.js';
 import { users } from './users.js';
 
@@ -30,6 +32,7 @@ export const transitionSource = pgEnum('issue_transition_source', [
   'manual',
   'sprint_start',
   'sprint_close',
+  'github',
 ]);
 
 export const issues = pgTable(
@@ -127,7 +130,22 @@ export const issueTransitions = pgTable(
       .notNull()
       .references(() => users.id),
     reason: text('reason').notNull().default(''),
-    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    /** Hanya diisi untuk perpindahan dari GitHub. */
+    webhookEventId: uuid('webhook_event_id').references((): AnyPgColumn => webhookEvents.id, {
+      onDelete: 'set null',
+    }),
+    // Bukan `now()`, karena waktunya sama untuk semua baris dalam satu transaksi.
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .default(sql`clock_timestamp()`),
   },
-  (table) => [index('issue_transitions_issue_idx').on(table.issueId, table.createdAt)],
+  (table) => [
+    index('issue_transitions_issue_idx').on(table.issueId, table.createdAt),
+    // Satu push bisa memindahkan kartu dua tahap, tetapi tidak dua kali ke status yang sama.
+    unique('issue_transitions_once_per_event').on(
+      table.issueId,
+      table.webhookEventId,
+      table.toStatus,
+    ),
+  ],
 );

@@ -52,6 +52,29 @@ export function push(
   };
 }
 
-export function pullRequestEvent(repository: FakeRepository, number = 1) {
-  return { event: 'pull_request', body: { ...origin(repository), action: 'edited', number } };
+export function pullRequestEvent(
+  repository: FakeRepository,
+  number = 1,
+  action = 'edited',
+  updatedAt?: Date,
+) {
+  const pull_request = { updated_at: updatedAt?.toISOString() };
+  return { event: 'pull_request', body: { ...origin(repository), action, number, pull_request } };
+}
+
+export function reviewEvent(repository: FakeRepository, state: string, submittedAt?: Date) {
+  return {
+    event: 'pull_request_review',
+    body: {
+      ...origin(repository),
+      action: 'submitted',
+      pull_request: { number: 1 },
+      review: { state, submitted_at: submittedAt?.toISOString() },
+    },
+  };
+}
+
+/** Tanpa pengirim, pesan dianggap berasal dari orang yang tidak dikenal. */
+export function sentBy(delivery: Delivery, githubUserId: number): Delivery {
+  return { ...delivery, body: { ...delivery.body, sender: { id: githubUserId } } };
 }

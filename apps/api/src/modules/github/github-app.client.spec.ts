@@ -44,7 +44,7 @@ describe('GithubAppClient', () => {
     const stub = stubFetch((path) =>
       path.endsWith('/access_tokens')
         ? Response.json({ token: 'ghs_1' }, { status: 201 })
-        : Response.json(pullRequest(42)),
+        : Response.json(path.endsWith('/reviews') ? [] : pullRequest(42)),
     );
     expect(await client.findPullRequest(repository, 1)).toMatchObject({ title: 'TOK-42' });
 
@@ -64,6 +64,26 @@ describe('GithubAppClient', () => {
     // GitHub menolak JWT yang berlaku lebih dari 10 menit.
     expect(claims.exp - claims.iat).toBeLessThanOrEqual(600);
     expect(readHeader(pullCall?.[1])).toBe('ghs_1');
+  });
+
+  it('PR terbuka dibaca bersama semua review-nya', async () => {
+    const review = { user: null, state: 'approved' };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>(async (input) => {
+        const { pathname, searchParams } = new URL(String(input));
+        if (pathname.endsWith('/access_tokens')) {
+          return Response.json({ token: 'ghs_1' });
+        }
+        if (pathname.endsWith('/reviews')) {
+          return Response.json(Array(searchParams.get('page') === '1' ? 100 : 1).fill(review));
+        }
+        return Response.json(pullRequest(42));
+      }),
+    );
+    const found = await client.findPullRequest(repository, 1);
+    expect(found?.reviews).toHaveLength(101);
+    expect(found?.reviews[0]?.state).toBe('APPROVED');
   });
 
   it('menolak PR dari repositori lain yang memakai nama yang sama', async () => {
@@ -87,6 +107,9 @@ describe('GithubAppClient', () => {
         const url = new URL(String(input));
         if (url.pathname.endsWith('/access_tokens')) {
           return Response.json({ token: 'ghs_1' });
+        }
+        if (url.pathname.endsWith('/reviews')) {
+          return Response.json([]);
         }
         requests.push(`${url.searchParams.get('state')} ${url.searchParams.get('page')}`);
         const start = (Number(url.searchParams.get('page')) - 1) * 100;

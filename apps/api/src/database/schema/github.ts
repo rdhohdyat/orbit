@@ -129,6 +129,8 @@ export const pullRequestState = pgEnum('github_pull_request_state', [
   'merged',
 ]);
 
+export const reviewState = pgEnum('github_review_state', ['approved', 'changes_requested']);
+
 export const githubPullRequests = pgTable(
   'github_pull_requests',
   {
@@ -144,6 +146,7 @@ export const githubPullRequests = pgTable(
     mergeCommitSha: text('merge_commit_sha'),
     /** Nama pengguna GitHub yang diminta meninjau. */
     reviewers: text('reviewers').array().notNull(),
+    reviewState: reviewState('review_state'),
     mergedAt: timestamp('merged_at', { withTimezone: true }),
     /** Dipakai untuk menolak data yang lebih lama daripada yang sudah tersimpan. */
     githubUpdatedAt: timestamp('github_updated_at', { withTimezone: true }).notNull(),

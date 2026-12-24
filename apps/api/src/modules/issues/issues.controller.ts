@@ -20,7 +20,6 @@ import type {
   CreateIssueInput,
   Issue,
   IssueSummary,
-  IssueTransition,
   ListIssuesQuery,
   MoveIssueInput,
   Person,
@@ -95,14 +94,6 @@ export class IssuesController {
     @Body(new ZodValidationPipe(moveIssueSchema)) input: MoveIssueInput,
   ): Promise<Issue> {
     return this.issueMovesService.move(access, issueId, input);
-  }
-
-  @Get('issues/:issueId/transitions')
-  listTransitions(
-    @CurrentProject() access: ProjectAccess,
-    @UuidParam('issueId') issueId: string,
-  ): Promise<IssueTransition[]> {
-    return this.issuesService.listTransitions(access, issueId);
   }
 
   @Get('assignees')

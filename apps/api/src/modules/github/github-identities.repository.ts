@@ -19,6 +19,15 @@ export class GithubIdentitiesRepository {
     return identity;
   }
 
+  /** Pengguna Orbit yang menautkan akun GitHub ini. */
+  async findUserId(githubUserId: number, executor: DatabaseExecutor): Promise<string | undefined> {
+    const [identity] = await executor
+      .select({ userId: githubIdentities.userId })
+      .from(githubIdentities)
+      .where(eq(githubIdentities.githubUserId, githubUserId));
+    return identity?.userId;
+  }
+
   /** Permintaan lain yang membutuhkan baris ini menunggu sampai transaksi selesai. */
   async lock(userId: string, executor: DatabaseExecutor): Promise<GithubIdentity | undefined> {
     const [identity] = await executor

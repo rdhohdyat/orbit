@@ -13,6 +13,6 @@ import { SprintIssuesRepository } from './sprint-issues.repository.js';
   imports: [AccessModule, ProjectsModule],
   controllers: [IssuesController, IssueSearchController, MyIssuesController],
   providers: [IssuesService, IssueMovesService, IssuesRepository, SprintIssuesRepository],
-  exports: [IssuesRepository, SprintIssuesRepository],
+  exports: [IssueMovesService, IssuesService, IssuesRepository, SprintIssuesRepository],
 })
 export class IssuesModule {}

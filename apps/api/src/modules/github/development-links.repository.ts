@@ -36,19 +36,17 @@ export class DevelopmentLinksRepository {
       .limit(limit);
   }
 
-  listPullRequests({
-    issueId,
-    connectionId,
-  }: {
-    issueId: string;
-    connectionId: string;
-  }): Promise<PullRequestActivity[]> {
-    return this.db
+  listPullRequests(
+    { issueId, connectionId }: { issueId: string; connectionId: string },
+    executor: DatabaseExecutor = this.db,
+  ): Promise<PullRequestActivity[]> {
+    return executor
       .select({
         key: issueDevelopmentLinks.externalKey,
         title: githubPullRequests.title,
         url: githubPullRequests.url,
         state: githubPullRequests.state,
+        reviewState: githubPullRequests.reviewState,
         reviewers: githubPullRequests.reviewers,
       })
       .from(issueDevelopmentLinks)
@@ -67,6 +65,26 @@ export class DevelopmentLinksRepository {
         ),
       )
       .orderBy(desc(githubPullRequests.number));
+  }
+
+  /** Issue yang tertaut ke satu branch atau PR. Keduanya paling banyak punya satu. */
+  async findIssueId(
+    connectionId: string,
+    type: 'branch' | 'pull_request',
+    key: string,
+    executor: DatabaseExecutor,
+  ): Promise<string | undefined> {
+    const [link] = await executor
+      .select({ issueId: issueDevelopmentLinks.issueId })
+      .from(issueDevelopmentLinks)
+      .where(
+        and(
+          eq(issueDevelopmentLinks.connectionId, connectionId),
+          eq(issueDevelopmentLinks.type, type),
+          eq(issueDevelopmentLinks.externalKey, key),
+        ),
+      );
+    return link?.issueId;
   }
 
   /** Pasangan nomor dan ID issue. Nomor yang tidak ada dilewati. */

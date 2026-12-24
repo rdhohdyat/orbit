@@ -6,6 +6,7 @@ import type {
   Member,
   Project,
   ProjectPage,
+  ProjectStatus,
   UpdateProjectInput,
 } from '@orbit/contracts';
 import { and, asc, count, eq, ilike, ne, or, sql } from 'drizzle-orm';
@@ -155,13 +156,19 @@ export class ProjectsRepository {
    * Mengunci proyek sampai transaksi selesai, sehingga perubahan issue di
    * proyek yang sama berjalan bergantian.
    */
-  async lockActive(projectId: string, executor: DatabaseExecutor): Promise<void> {
+  async lock(projectId: string, executor: DatabaseExecutor): Promise<ProjectStatus | undefined> {
     const [project] = await executor
       .select({ status: projects.status })
       .from(projects)
       .where(eq(projects.id, projectId))
       .for('update');
-    if (!project || project.status === 'archived') {
+    return project?.status;
+  }
+
+  /** Sama seperti `lock`, tetapi menolak proyek arsip. */
+  async lockActive(projectId: string, executor: DatabaseExecutor): Promise<void> {
+    const status = await this.lock(projectId, executor);
+    if (!status || status === 'archived') {
       throw projectArchivedError();
     }
   }

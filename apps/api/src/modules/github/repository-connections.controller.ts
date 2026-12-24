@@ -1,6 +1,11 @@
-import { Body, Controller, Delete, Get, HttpCode, Post, UseGuards } from '@nestjs/common';
-import { connectRepositorySchema } from '@orbit/contracts';
-import type { AvailableRepository, ConnectRepositoryInput, ProjectGithub } from '@orbit/contracts';
+import { Body, Controller, Delete, Get, HttpCode, Patch, Post, UseGuards } from '@nestjs/common';
+import { connectRepositorySchema, updateConnectionSchema } from '@orbit/contracts';
+import type {
+  AvailableRepository,
+  ConnectRepositoryInput,
+  ProjectGithub,
+  UpdateConnectionInput,
+} from '@orbit/contracts';
 import { ZodValidationPipe } from '../../common/zod-validation.pipe.js';
 import type { ProjectAccess } from '../access/access.service.js';
 import { CurrentProject, ProjectAccessGuard } from '../access/project-access.guard.js';
@@ -27,6 +32,14 @@ export class RepositoryConnectionsController {
     @Body(new ZodValidationPipe(connectRepositorySchema)) input: ConnectRepositoryInput,
   ): Promise<ProjectGithub> {
     return this.connectionsService.connect(access, input);
+  }
+
+  @Patch('connection')
+  update(
+    @CurrentProject() access: ProjectAccess,
+    @Body(new ZodValidationPipe(updateConnectionSchema)) input: UpdateConnectionInput,
+  ): Promise<ProjectGithub> {
+    return this.connectionsService.update(access, input);
   }
 
   @Post('sync')

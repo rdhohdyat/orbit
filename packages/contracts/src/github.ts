@@ -40,12 +40,19 @@ export const githubReviewItemSchema = z.object({
 });
 export type GithubReviewItem = z.infer<typeof githubReviewItemSchema>;
 
+export const updateConnectionSchema = z.strictObject({ isAutomationEnabled: z.boolean() });
+export type UpdateConnectionInput = z.infer<typeof updateConnectionSchema>;
+
+/** Pengaturan milik Orbit, jadi tetap dikirim tanpa izin baca di GitHub. */
+const automationFields = { isAutomationEnabled: z.boolean() };
+
 /**
  * Tanpa izin baca di GitHub, API hanya memberi tahu bahwa proyek terhubung.
  * Nama repositorinya tidak ikut dikirim.
  */
 export const repositoryConnectionSchema = z.discriminatedUnion('access', [
   z.object({
+    ...automationFields,
     access: z.literal('granted'),
     fullName: z.string(),
     url: z.url(),
@@ -57,6 +64,7 @@ export const repositoryConnectionSchema = z.discriminatedUnion('access', [
     needsReview: z.array(githubReviewItemSchema),
   }),
   z.object({
+    ...automationFields,
     access: z.literal('denied'),
     reason: z.enum(['account_not_linked', 'no_permission']),
   }),
@@ -74,6 +82,9 @@ export type ProjectGithub = z.infer<typeof projectGithubSchema>;
 export const pullRequestStateSchema = z.enum(['draft', 'open', 'closed', 'merged']);
 export type PullRequestState = z.infer<typeof pullRequestStateSchema>;
 
+export const reviewStateSchema = z.enum(['approved', 'changes_requested']);
+export type ReviewState = z.infer<typeof reviewStateSchema>;
+
 const activitySchema = z.object({
   /** Nama branch, SHA commit, atau nomor PR. */
   key: z.string(),
@@ -84,6 +95,8 @@ export type GithubActivity = z.infer<typeof activitySchema>;
 
 const pullRequestActivitySchema = activitySchema.extend({
   state: pullRequestStateSchema,
+  /** null jika belum ada keputusan, atau semua peninjaunya diminta meninjau ulang. */
+  reviewState: reviewStateSchema.nullable(),
   reviewers: z.array(z.string()),
 });
 export type PullRequestActivity = z.infer<typeof pullRequestActivitySchema>;
