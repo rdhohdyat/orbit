@@ -8,11 +8,12 @@ import { GithubAppClient } from './github-app.client.js';
 import { GITHUB_CONFIG } from './github-config.js';
 import type { GithubConfig } from './github-config.js';
 import { GithubUnavailableError } from './github-http.js';
+import { KanbanAutomationService } from './kanban-automation.service.js';
 import { RepositoryConnectionsRepository } from './repository-connections.repository.js';
 import type { LockedConnection } from './repository-connections.repository.js';
 import { WebhookEventsRepository } from './webhook-events.repository.js';
 import type { WebhookEvent } from './webhook-events.repository.js';
-import type { WebhookPayload } from './webhook-payload.js';
+import type { ActivityPayload, WebhookPayload } from './webhook-payload.js';
 import { WebhookQueue } from './webhook-queue.js';
 
 const MAX_RETRIES = 5;
@@ -35,6 +36,7 @@ export class WebhookProcessor implements OnApplicationBootstrap {
     private readonly eventsRepository: WebhookEventsRepository,
     private readonly connectionsRepository: RepositoryConnectionsRepository,
     private readonly linksService: DevelopmentLinksService,
+    private readonly automationService: KanbanAutomationService,
     private readonly appClient: GithubAppClient,
   ) {}
 
@@ -59,11 +61,12 @@ export class WebhookProcessor implements OnApplicationBootstrap {
   private async handle(event: WebhookEvent, payload: WebhookPayload): Promise<void> {
     switch (payload.type) {
       case 'push':
-        return this.link(event, (connection, tx) =>
+        return this.link(event, payload, (connection, tx) =>
           this.linksService.linkPush(connection, payload, event.receivedAt, tx),
         );
       case 'pull_request':
-        return this.handlePullRequest(event, payload.number);
+      case 'pull_request_review':
+        return this.handlePullRequest(event, payload);
       case 'installation':
         return this.handleInstallation(event);
     }
@@ -73,15 +76,19 @@ export class WebhookProcessor implements OnApplicationBootstrap {
    * Webhook bisa datang terlambat atau tertukar urutannya. Karena itu isinya
    * hanya dianggap pemberitahuan, dan kondisi terbaru selalu diambil dari API.
    */
-  private async handlePullRequest(event: WebhookEvent, number: number): Promise<void> {
+  private async handlePullRequest(
+    event: WebhookEvent,
+    payload: Extract<ActivityPayload, { number: number }>,
+  ): Promise<void> {
     const connection =
       event.connectionId && (await this.connectionsRepository.findActiveById(event.connectionId));
-    const pullRequest = connection && (await this.appClient.findPullRequest(connection, number));
+    const pullRequest =
+      connection && (await this.appClient.findPullRequest(connection, payload.number));
     if (!pullRequest) {
       return this.eventsRepository.finish(event.id, { status: 'ignored' }, this.db);
     }
 
-    await this.link(event, (locked, tx) =>
+    await this.link(event, payload, (locked, tx) =>
       this.linksService.linkPullRequest(locked, pullRequest, tx),
     );
   }
@@ -103,8 +110,12 @@ export class WebhookProcessor implements OnApplicationBootstrap {
     });
   }
 
-  /** Tautan dan status event tersimpan bersama, jadi aman jika diulang. */
-  private async link(event: WebhookEvent, linkActivity: LinkActivity): Promise<void> {
+  /** Tautan, perpindahan kartu, dan status event tersimpan bersama, jadi aman jika diulang. */
+  private async link(
+    event: WebhookEvent,
+    payload: ActivityPayload,
+    linkActivity: LinkActivity,
+  ): Promise<void> {
     await this.db.transaction(async (tx) => {
       // Koneksi bisa diputuskan selama pekerjaan mengantre. Dengan mengunci
       // barisnya, koneksi juga tidak bisa diputuskan di tengah penyimpanan.
@@ -115,6 +126,7 @@ export class WebhookProcessor implements OnApplicationBootstrap {
         return this.eventsRepository.finish(event.id, { status: 'ignored' }, tx);
       }
       const reviewItems = await linkActivity(connection, tx);
+      await this.automationService.run(connection, event, payload, tx);
       await this.eventsRepository.finish(
         event.id,
         reviewItems.length > 0 ? { reviewItems } : { status: 'processed' },

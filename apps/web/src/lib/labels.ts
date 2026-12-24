@@ -56,6 +56,7 @@ export const TRANSITION_SOURCE_LABELS: Record<IssueTransition['source'], string 
   manual: null,
   sprint_start: 'Sprint dimulai',
   sprint_close: 'Sprint ditutup',
+  github: 'Diperbarui otomatis dari GitHub',
 };
 
 export const SPRINT_STATUS_LABELS: Record<SprintStatus, string> = {

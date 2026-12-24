@@ -15,6 +15,7 @@ import { GithubTokensService } from './github-tokens.service.js';
 import { GithubClient } from './github.client.js';
 import { IssueDevelopmentController } from './issue-development.controller.js';
 import { IssueDevelopmentService } from './issue-development.service.js';
+import { KanbanAutomationService } from './kanban-automation.service.js';
 import { RepositoryConnectionsController } from './repository-connections.controller.js';
 import { RepositoryConnectionsRepository } from './repository-connections.repository.js';
 import { RepositoryConnectionsService } from './repository-connections.service.js';
@@ -49,6 +50,7 @@ import { WebhooksService } from './webhooks.service.js';
     WebhookEventsRepository,
     WebhookQueue,
     WebhookProcessor,
+    KanbanAutomationService,
     DevelopmentLinksService,
     DevelopmentLinksRepository,
   ],

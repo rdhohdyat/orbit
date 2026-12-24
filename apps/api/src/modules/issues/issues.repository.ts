@@ -25,6 +25,7 @@ import {
   sprintIssues,
   sprints,
   users,
+  webhookEvents,
   workspaceMembers,
   workspaces,
 } from '../../database/schema/index.js';
@@ -35,6 +36,9 @@ import { isOverdue, today } from './issue-due-date.js';
 
 type NewIssue = typeof issues.$inferInsert;
 type IssueChanges = Partial<Omit<NewIssue, 'id' | 'projectId' | 'number' | 'version'>>;
+
+/** `connectionId` adalah repositori asal alasannya, jika perpindahannya dari GitHub. */
+export type StoredTransition = IssueTransition & { connectionId: string | null };
 
 const SEARCH_LIMIT = 10;
 
@@ -320,7 +324,7 @@ export class IssuesRepository {
     await executor.insert(issueTransitions).values(data);
   }
 
-  async listTransitions(issueId: string): Promise<IssueTransition[]> {
+  async listTransitions(issueId: string): Promise<StoredTransition[]> {
     const rows = await this.db
       .select({
         id: issueTransitions.id,
@@ -330,12 +334,25 @@ export class IssuesRepository {
         reason: issueTransitions.reason,
         actor: { id: users.id, name: users.name },
         createdAt: issueTransitions.createdAt,
+        connectionId: webhookEvents.connectionId,
       })
       .from(issueTransitions)
       .innerJoin(users, eq(users.id, issueTransitions.actorId))
+      .leftJoin(webhookEvents, eq(webhookEvents.id, issueTransitions.webhookEventId))
       .where(eq(issueTransitions.issueId, issueId))
       .orderBy(desc(issueTransitions.createdAt), desc(issueTransitions.id));
     return rows.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() }));
+  }
+
+  /** Termasuk perpindahan karena sprint, karena itu juga keputusan orang. */
+  async findLastManualMoveAt(issueId: string, executor: DatabaseExecutor): Promise<Date | null> {
+    const [last] = await executor
+      .select({ createdAt: issueTransitions.createdAt })
+      .from(issueTransitions)
+      .where(and(eq(issueTransitions.issueId, issueId), ne(issueTransitions.source, 'github')))
+      .orderBy(desc(issueTransitions.createdAt))
+      .limit(1);
+    return last?.createdAt ?? null;
   }
 
   async search(access: WorkspaceAccess, text: string): Promise<IssueSearchResult[]> {

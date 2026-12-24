@@ -17,8 +17,8 @@ import { createTestApp } from './create-test-app.js';
 import type { TestApp } from './create-test-app.js';
 import { FakeGithub } from './fake-github.js';
 import { FakeWebhookQueue } from './fake-webhook-queue.js';
+import { linkGithub } from './github-fixtures.js';
 import { createClient, signUp } from './test-client.js';
-import type { TestClient } from './test-client.js';
 import { deliver, origin, pullRequestEvent, push } from './webhook-deliveries.js';
 import type { Delivery } from './webhook-deliveries.js';
 import { createProject, createWorkspace } from './workspace-fixtures.js';
@@ -99,14 +99,6 @@ describe('Webhook GitHub', () => {
       .orderBy(webhookEvents.receivedAt);
   }
 
-  async function linkGithub(client: TestClient, repository: FakeRepository): Promise<void> {
-    const account = github.addAccount();
-    account.permissions.set(repository.id, 'admin');
-    const { body } = await client.post('/api/github/authorize').send({ returnTo: '/account' });
-    const state = new URL(body.url).searchParams.get('state');
-    await client.get('/api/github/callback').query({ state, code: account.login }).expect(302);
-  }
-
   describe('penerimaan', () => {
     it('U-30: tanda tangan salah ditolak tanpa menyimpan apa pun', async () => {
       const { repository, projectId } = await createSetup();
@@ -157,14 +149,14 @@ describe('Webhook GitHub', () => {
       send.mockRestore();
     });
 
-    it('ping, tag, branch yang dihapus, dan review tidak menghasilkan pekerjaan', async () => {
+    it('ping, tag, branch yang dihapus, dan checks tidak menghasilkan pekerjaan', async () => {
       const { repository } = await createSetup();
       const { body } = push(repository, 'fix/TOK-42', []);
 
       await deliver(app, { event: 'ping', body: { zen: 'Halo' } }).expect(202);
       await deliver(app, { event: 'push', body: { ...body, deleted: true } }).expect(202);
       await deliver(app, { event: 'push', body: { ...body, ref: 'refs/tags/TOK-42' } });
-      await deliver(app, { event: 'pull_request_review', body: origin(repository) }).expect(202);
+      await deliver(app, { event: 'check_run', body: origin(repository) }).expect(202);
       expect(queue.jobs).toEqual([]);
       expect((await findEvents(repository)).map((event) => event.status)).toEqual([
         'ignored',
@@ -289,7 +281,7 @@ describe('Webhook GitHub', () => {
 
     it('judul dan branch yang berbeda ditandai sampai diperbaiki', async () => {
       const { client, repository, projectId, projectUrl } = await createSetup();
-      await linkGithub(client, repository);
+      await linkGithub(github, client, repository, 'admin');
       const head = { ref: 'fix/TOK-43', sha: 'b'.repeat(40) };
       const { html_url: url } = github.savePullRequest(repository, { title: 'TOK-42 Bayar', head });
       await deliverAndProcess(pullRequestEvent(repository));

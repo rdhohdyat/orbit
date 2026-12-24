@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { GithubReviewItem } from '@orbit/contracts';
+import type { GithubReviewItem, ReviewState } from '@orbit/contracts';
 import type { DatabaseExecutor } from '../../database/database.module.js';
 import { DevelopmentLinksRepository } from './development-links.repository.js';
 import type { NewDevelopmentLink } from './development-links.repository.js';
@@ -92,6 +92,7 @@ export class DevelopmentLinksService {
         headBranch: pullRequest.head.ref,
         headSha: pullRequest.head.sha,
         mergeCommitSha: pullRequest.merge_commit_sha ?? undefined,
+        reviewState: getReviewState(pullRequest),
         reviewers: pullRequest.requested_reviewers.map((reviewer) => reviewer.login),
         mergedAt: pullRequest.merged_at,
         githubUpdatedAt: pullRequest.updated_at,
@@ -142,6 +143,30 @@ function getState(pullRequest: GithubPullRequest): 'draft' | 'open' | 'closed' |
     return 'merged';
   }
   return pullRequest.state === 'open' && pullRequest.draft ? 'draft' : pullRequest.state;
+}
+
+/**
+ * Yang berlaku adalah keputusan terakhir setiap peninjau. Komentar tidak
+ * mengubahnya, sedangkan permintaan meninjau ulang membatalkannya.
+ */
+function getReviewState({
+  reviews,
+  requested_reviewers,
+}: Pick<GithubPullRequest, 'reviews' | 'requested_reviewers'>): ReviewState | null {
+  const decisions = new Map<string, string>();
+  for (const { user, state } of reviews) {
+    if (user && ['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(state)) {
+      decisions.set(user.login, state);
+    }
+  }
+  for (const { login } of requested_reviewers) {
+    decisions.delete(login);
+  }
+  const states = [...decisions.values()];
+  if (states.includes('CHANGES_REQUESTED')) {
+    return 'changes_requested';
+  }
+  return states.includes('APPROVED') ? 'approved' : null;
 }
 
 function getBranchUrl(fullName: string, branch: string): string {

@@ -5,7 +5,10 @@ import type { Database, DatabaseExecutor } from '../../database/database.module.
 import { projects, repositoryConnections } from '../../database/schema/index.js';
 
 export type RepositoryConnectionRow = typeof repositoryConnections.$inferSelect;
-export type LockedConnection = RepositoryConnectionRow & { projectKey: string };
+export type LockedConnection = RepositoryConnectionRow & {
+  projectKey: string;
+  workspaceId: string;
+};
 
 /** AccessService sudah memastikan proyeknya berada di workspace yang diminta. */
 @Injectable()
@@ -57,18 +60,25 @@ export class RepositoryConnectionsRepository {
     executor: DatabaseExecutor,
   ): Promise<LockedConnection | undefined> {
     const [row] = await executor
-      .select({ connection: repositoryConnections, projectKey: projects.key })
+      .select({
+        connection: repositoryConnections,
+        projectKey: projects.key,
+        workspaceId: projects.workspaceId,
+      })
       .from(repositoryConnections)
       .innerJoin(projects, eq(projects.id, repositoryConnections.projectId))
       .where(isActiveConnection(id))
       .for('update', { of: repositoryConnections });
-    return row && { ...row.connection, projectKey: row.projectKey };
+    return row && { ...row.connection, projectKey: row.projectKey, workspaceId: row.workspaceId };
   }
 
   async update(
     id: string,
     data: Partial<
-      Pick<RepositoryConnectionRow, 'fullName' | 'defaultBranch' | 'lastSyncedAt' | 'lastError'>
+      Pick<
+        RepositoryConnectionRow,
+        'fullName' | 'defaultBranch' | 'automationEnabled' | 'lastSyncedAt' | 'lastError'
+      >
     >,
     executor: DatabaseExecutor,
   ): Promise<void> {

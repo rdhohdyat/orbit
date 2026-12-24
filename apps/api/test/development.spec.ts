@@ -9,13 +9,12 @@ import { createTestApp } from './create-test-app.js';
 import type { TestApp } from './create-test-app.js';
 import { FakeGithub } from './fake-github.js';
 import { FakeWebhookQueue } from './fake-webhook-queue.js';
+import { connectRepository, linkGithub } from './github-fixtures.js';
 import { createClient, signUp } from './test-client.js';
 import type { TestClient } from './test-client.js';
 import { deliver, pullRequestEvent, push } from './webhook-deliveries.js';
 import type { Delivery } from './webhook-deliveries.js';
 import { createProject, createWorkspace, joinWorkspace } from './workspace-fixtures.js';
-
-type FakeRepository = ReturnType<FakeGithub['addRepository']>;
 
 describe('Panel Development dan sinkron ulang', () => {
   const mailbox: MailMessage[] = [];
@@ -38,26 +37,6 @@ describe('Panel Development dan sinkron ulang', () => {
     await app.close();
   });
 
-  async function linkGithub(
-    client: TestClient,
-    repository: FakeRepository,
-    permission?: 'admin' | 'read',
-  ): Promise<void> {
-    const account = github.addAccount();
-    if (permission) {
-      account.permissions.set(repository.id, permission);
-    }
-    const { body } = await client.post('/api/github/authorize').send({ returnTo: '/account' });
-    const state = new URL(body.url).searchParams.get('state');
-    await client.get('/api/github/callback').query({ state, code: account.login }).expect(302);
-  }
-
-  function connect(client: TestClient, projectUrl: string, repository: FakeRepository) {
-    return client
-      .post(`${projectUrl}/github/connection`)
-      .send({ installationId: repository.installationId, repositoryId: repository.id });
-  }
-
   /** Proyek dengan issue TOK-1 dan TOK-2. Repositorinya belum dihubungkan. */
   async function createSetup() {
     const client = createClient(app);
@@ -71,7 +50,7 @@ describe('Panel Development dan sinkron ulang', () => {
       issueIds.push(body.id);
     }
     const repository = github.addRepository();
-    await linkGithub(client, repository, 'admin');
+    await linkGithub(github, client, repository, 'admin');
     const [first, second] = issueIds.map((id) => `${projectUrl}/issues/${id}/development`);
     return {
       client,
@@ -86,7 +65,7 @@ describe('Panel Development dan sinkron ulang', () => {
 
   async function createConnected() {
     const setup = await createSetup();
-    await connect(setup.client, setup.projectUrl, setup.repository).expect(201);
+    await connectRepository(setup.client, setup.projectUrl, setup.repository).expect(201);
     return setup;
   }
 
@@ -112,7 +91,7 @@ describe('Panel Development dan sinkron ulang', () => {
         activity: null,
       });
 
-      await connect(client, projectUrl, repository).expect(201);
+      await connectRepository(client, projectUrl, repository).expect(201);
       expect(await read(client, firstUrl)).toMatchObject({
         connection: { access: 'granted' },
         activity: { branches: [], commits: [], pullRequests: [] },
@@ -162,11 +141,11 @@ describe('Panel Development dan sinkron ulang', () => {
       const { email } = await signUp(member, mailbox);
       await joinWorkspace(db, workspaceId, email, 'admin');
       expect(await read(member, firstUrl)).toEqual({
-        connection: { access: 'denied', reason: 'account_not_linked' },
+        connection: { access: 'denied', reason: 'account_not_linked', isAutomationEnabled: false },
         isRevoked: false,
         activity: null,
       });
-      await linkGithub(member, repository);
+      await linkGithub(github, member, repository);
 
       const issue = firstUrl.replace('/development', '');
       const responses = await Promise.all(
@@ -218,7 +197,7 @@ describe('Panel Development dan sinkron ulang', () => {
       const { client, projectUrl, repository, firstUrl } = await createSetup();
       github.savePullRequest(repository, { number: 3, title: 'TOK-1 Terbuka' });
       github.savePullRequest(repository, { number: 2, title: 'TOK-1 Lama', state: 'closed' });
-      await connect(client, projectUrl, repository).expect(201);
+      await connectRepository(client, projectUrl, repository).expect(201);
       expect(listPullRequests(await read(client, firstUrl))).toEqual(['3 open']);
     });
 

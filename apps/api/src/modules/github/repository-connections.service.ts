@@ -5,6 +5,7 @@ import type {
   ConnectRepositoryInput,
   ProjectGithub,
   RepositoryConnection,
+  UpdateConnectionInput,
 } from '@orbit/contracts';
 import { AppError } from '../../common/app-error.js';
 import { DATABASE } from '../../database/database.module.js';
@@ -49,14 +50,19 @@ export class RepositoryConnectionsService {
       return { github: { connection: null, isRevoked: connection?.status === 'revoked' } };
     }
 
+    const isAutomationEnabled = connection.automationEnabled;
     const access = await this.accessService.check(userId, connection);
     if (!access.isGranted) {
       return {
-        github: { connection: { access: 'denied', reason: access.reason }, isRevoked: false },
+        github: {
+          connection: { access: 'denied', reason: access.reason, isAutomationEnabled },
+          isRevoked: false,
+        },
       };
     }
     const visible: RepositoryConnection = {
       access: 'granted',
+      isAutomationEnabled,
       fullName: connection.fullName,
       url: `https://github.com/${connection.fullName}`,
       defaultBranch: connection.defaultBranch,
@@ -139,6 +145,24 @@ export class RepositoryConnectionsService {
     if (connection && !(await this.syncService.sync(connection))) {
       throw githubUnavailableError();
     }
+    return this.get(access);
+  }
+
+  async update(access: ProjectAccess, input: UpdateConnectionInput): Promise<ProjectGithub> {
+    assertAllowed(canManageRepositories(access.role));
+    assertNotArchived(access.projectStatus);
+    const connection = await this.connectionsRepository.findActive(access.projectId);
+    if (!connection) {
+      throw new AppError(409, {
+        code: 'PROJECT_NOT_CONNECTED',
+        message: 'Proyek ini belum terhubung ke repositori.',
+      });
+    }
+    await this.connectionsRepository.update(
+      connection.id,
+      { automationEnabled: input.isAutomationEnabled },
+      this.db,
+    );
     return this.get(access);
   }
 

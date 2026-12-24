@@ -91,6 +91,7 @@ export class FakeGithub
       head: { ref: 'perbaikan', sha: 'a'.repeat(40) },
       base: { repo: { id: repository.id } },
       requested_reviewers: [],
+      reviews: [],
       ...changes,
     };
     this.pullRequests.set(`${repository.id}#${number}`, pullRequest);

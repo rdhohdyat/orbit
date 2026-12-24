@@ -5,7 +5,6 @@ import type {
   Issue,
   IssueSearchResult,
   IssueSummary,
-  IssueTransition,
   ListIssuesQuery,
   MyIssue,
   MyIssuesView,
@@ -21,6 +20,7 @@ import { ProjectsRepository } from '../projects/projects.repository.js';
 import { bottomPosition } from './board-position.js';
 import { issueNotFoundError, sprintNotActiveError, versionConflictError } from './issue-errors.js';
 import { IssuesRepository } from './issues.repository.js';
+import type { StoredTransition } from './issues.repository.js';
 import { SprintIssuesRepository } from './sprint-issues.repository.js';
 
 @Injectable()
@@ -99,7 +99,7 @@ export class IssuesService {
     });
   }
 
-  async listTransitions(access: ProjectAccess, issueId: string): Promise<IssueTransition[]> {
+  async listTransitions(access: ProjectAccess, issueId: string): Promise<StoredTransition[]> {
     await this.requireIssue(access.projectId, issueId);
     return this.issuesRepository.listTransitions(issueId);
   }

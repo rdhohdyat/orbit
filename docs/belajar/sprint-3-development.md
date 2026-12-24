@@ -53,4 +53,4 @@ Tab Detail tetap terpasang saat disembunyikan (`forceMount`). Jika dilepas, peru
 - Sinkron ulang mengambil PR, bukan branch dan commit. Push yang webhook-nya tidak pernah sampai tidak bisa dipulihkan.
 - Tab Development tidak berubah sendiri. Datanya dimuat ulang saat tab dibuka atau jendela browser kembali aktif.
 - Hanya lima commit terbaru dan sepuluh branch yang ditampilkan.
-- Reviewer yang tampil adalah yang masih diminta meninjau. Hasil review dan checks menyusul bersama otomatisasi Kanban.
+- Reviewer yang tampil adalah yang masih diminta meninjau. Hasil review ditambahkan di [Sprint 4](sprint-4-otomatisasi.md). Checks menyusul.

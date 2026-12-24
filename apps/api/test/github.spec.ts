@@ -214,6 +214,7 @@ describe('GitHub', () => {
       expect(body.connection).toEqual({
         lastSyncedAt: expect.any(String),
         hasSyncFailed: false,
+        isAutomationEnabled: false,
         access: 'granted',
         fullName: setup.repository.full_name,
         url: `https://github.com/${setup.repository.full_name}`,
@@ -276,12 +277,12 @@ describe('GitHub', () => {
       const url = `${setup.projectUrl}/github`;
 
       expect((await member.client.get(url).expect(200)).body).toEqual({
-        connection: { access: 'denied', reason: 'account_not_linked' },
+        connection: { access: 'denied', reason: 'account_not_linked', isAutomationEnabled: false },
         isRevoked: false,
       });
       await link(member.client, github.addAccount());
       expect((await member.client.get(url).expect(200)).body).toEqual({
-        connection: { access: 'denied', reason: 'no_permission' },
+        connection: { access: 'denied', reason: 'no_permission', isAutomationEnabled: false },
         isRevoked: false,
       });
 

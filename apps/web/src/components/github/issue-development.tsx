@@ -7,6 +7,7 @@ import type {
   IssueDevelopment as Development,
   PullRequestActivity,
   PullRequestState,
+  ReviewState,
 } from '@orbit/contracts';
 import { GitBranch } from 'lucide-react';
 import Link from 'next/link';
@@ -28,6 +29,11 @@ const STATE_LABELS: Record<PullRequestState, string> = {
   open: 'Terbuka',
   closed: 'Ditutup',
   merged: 'Digabung',
+};
+
+const REVIEW_LABELS: Record<ReviewState, string> = {
+  approved: 'Disetujui',
+  changes_requested: 'Perlu revisi',
 };
 
 /** Isi tab Development di panel issue. */
@@ -158,13 +164,14 @@ function ActivityList<T extends GithubActivity>({ title, items, children }: Acti
 }
 
 function PullRequest({ pullRequest }: { pullRequest: PullRequestActivity }) {
-  const { key, title, url, state, reviewers } = pullRequest;
+  const { key, title, url, state, reviewState, reviewers } = pullRequest;
   return (
     <div className="space-y-1">
       <div className="flex items-center gap-3">
         <ExternalLink href={url} className="flex-1">
           #{key} {title}
         </ExternalLink>
+        {reviewState && <Badge variant="outline">{REVIEW_LABELS[reviewState]}</Badge>}
         <Badge variant="secondary">{STATE_LABELS[state]}</Badge>
       </div>
       {reviewers.length > 0 && (

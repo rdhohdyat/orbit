@@ -60,11 +60,18 @@ export class WebhookEventsRepository {
     await executor.update(webhookEvents).set(failure).where(eq(webhookEvents.id, id));
   }
 
-  /** Mengembalikan event yang gagal ke antrean dan memberikan ID-nya. */
+  /**
+   * Mengembalikan event yang gagal ke antrean dan memberikan ID-nya. Ditandai
+   * agar tidak memindahkan kartu, karena kejadiannya sudah lama lewat.
+   */
   async reopenFailed(connectionId: string, executor: DatabaseExecutor): Promise<string[]> {
     const reopened = await executor
       .update(webhookEvents)
-      .set({ status: 'received', attempts: 0 })
+      .set({
+        status: 'received',
+        attempts: 0,
+        payload: sql`${webhookEvents.payload} || '{"isReplayed": true}'::jsonb`,
+      })
       .where(and(eq(webhookEvents.connectionId, connectionId), eq(webhookEvents.status, 'failed')))
       .returning({ id: webhookEvents.id });
     return reopened.map((event) => event.id);

@@ -1,10 +1,24 @@
 import { z } from 'zod';
 
+interface ActivitySource {
+  /** ID pengguna GitHub yang melakukannya. */
+  actorId: number | null;
+  /** Waktu kejadian di GitHub. Jika null, waktu terima yang dipakai. */
+  occurredAt: string | null;
+  /** Diantrekan lagi oleh sinkron ulang, jadi hanya memperbarui informasi. */
+  isReplayed?: boolean;
+}
+
+/** Pesan tentang kode dan PR di satu repositori. */
+export type ActivityPayload = ActivitySource &
+  (
+    | { type: 'push'; branch: string; commits: PushedCommit[] }
+    | { type: 'pull_request'; number: number; action: string | null }
+    | { type: 'pull_request_review'; number: number; requestsChanges: boolean }
+  );
+
 /** Bagian pesan yang disimpan untuk worker. Sisanya langsung dibuang. */
-export type WebhookPayload =
-  | { type: 'push'; branch: string; commits: PushedCommit[] }
-  | { type: 'pull_request'; number: number }
-  | { type: 'installation' };
+export type WebhookPayload = ActivityPayload | { type: 'installation' };
 
 export interface PushedCommit {
   sha: string;
@@ -30,9 +44,12 @@ const commonSchema = z.object({
   action: z.string().optional(),
   installation: z.object({ id: z.number() }).optional(),
   repository: z.object({ id: z.number() }).optional(),
+  sender: z.object({ id: z.number() }).optional(),
 });
 
 const pushSchema = z.object({
+  // Hanya pada push, waktu ini berupa detik sejak 1970.
+  repository: z.object({ pushed_at: z.number().nullish().catch(null) }).optional(),
   ref: z.string(),
   deleted: z.boolean(),
   commits: z.array(
@@ -46,7 +63,18 @@ const pushSchema = z.object({
   ),
 });
 
-const pullRequestSchema = z.object({ number: z.number() });
+/** Waktu yang bentuknya tidak dikenal dianggap kosong, bukan kesalahan. */
+const timeSchema = z.iso.datetime({ offset: true }).nullish().catch(null);
+
+const pullRequestSchema = z.object({
+  number: z.number(),
+  pull_request: z.object({ updated_at: timeSchema }).optional(),
+});
+
+const reviewSchema = z.object({
+  pull_request: z.object({ number: z.number() }),
+  review: z.object({ state: z.string().optional(), submitted_at: timeSchema }),
+});
 
 /** Event yang diminta dari GitHub. Event lain tidak disimpan. */
 const KNOWN_EVENTS = new Set([
@@ -63,38 +91,58 @@ export function readWebhook(event: string, body: unknown): WebhookActivity | und
   if (!KNOWN_EVENTS.has(event)) {
     return undefined;
   }
-  const { action, installation, repository } = commonSchema.parse(body);
+  const { action = null, installation, repository, sender } = commonSchema.parse(body);
   return {
-    action: action ?? null,
+    action,
     installationId: installation?.id ?? null,
     repositoryId: repository?.id ?? null,
-    payload: readPayload(event, body),
+    payload: readPayload(event, body, { action, actorId: sender?.id ?? null }),
   };
 }
 
-function readPayload(event: string, body: unknown): WebhookPayload | null {
+function readPayload(
+  event: string,
+  body: unknown,
+  { action, actorId }: { action: string | null; actorId: number | null },
+): WebhookPayload | null {
   switch (event) {
     case 'push':
-      return readPush(body);
-    case 'pull_request':
-      return { type: 'pull_request', number: pullRequestSchema.parse(body).number };
+      return readPush(body, actorId);
+    case 'pull_request': {
+      const { number, pull_request } = pullRequestSchema.parse(body);
+      const occurredAt = pull_request?.updated_at ?? null;
+      return { type: 'pull_request', number, action, actorId, occurredAt };
+    }
+    case 'pull_request_review': {
+      const { pull_request, review } = reviewSchema.parse(body);
+      return {
+        type: 'pull_request_review',
+        number: pull_request.number,
+        requestsChanges:
+          action === 'submitted' && review.state?.toLowerCase() === 'changes_requested',
+        actorId,
+        occurredAt: review.submitted_at ?? null,
+      };
+    }
     case 'installation':
     case 'installation_repositories':
       return { type: 'installation' };
-    // Review dan checks baru dipakai saat otomatisasi Kanban dibuat.
+    // Checks baru dipakai saat ringkasannya ditampilkan.
     default:
       return null;
   }
 }
 
-function readPush(body: unknown): WebhookPayload | null {
-  const { ref, deleted, commits } = pushSchema.parse(body);
+function readPush(body: unknown, actorId: number | null): WebhookPayload | null {
+  const { ref, deleted, commits, repository } = pushSchema.parse(body);
   // Tag juga dikirim sebagai push. Branch yang dihapus tidak membawa hal baru.
   if (deleted || !ref.startsWith(BRANCH_PREFIX)) {
     return null;
   }
   return {
     type: 'push',
+    actorId,
+    occurredAt: repository?.pushed_at ? new Date(repository.pushed_at * 1000).toISOString() : null,
     branch: ref.slice(BRANCH_PREFIX.length),
     commits: commits.map((commit) => ({
       sha: commit.id,
