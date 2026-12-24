@@ -20,7 +20,7 @@ Buka [halaman pembuatan GitHub App](https://github.com/settings/apps/new), lalu 
 
 Di **Repository permissions**, pilih **Read-only** untuk `Contents`, `Pull requests`, dan `Checks`. `Metadata` ikut aktif otomatis. Jangan memberi izin tulis, karena Orbit tidak membutuhkannya.
 
-Di **Subscribe to events**, centang `Push`, `Pull request`, `Pull request review`, dan `Check run`. Dua yang terakhir baru dipakai saat otomatisasi Kanban dibuat.
+Di **Subscribe to events**, centang `Push`, `Pull request`, `Pull request review`, dan `Check run`. `Check run` baru dipakai saat ringkasan checks dibuat.
 
 ## 2. Buka jalan ke komputer Anda
 
@@ -61,5 +61,6 @@ Di halaman aplikasi, buka **Install App**, pilih akun Anda, lalu pilih repositor
 3. Buka **Pengaturan** di salah satu proyek, pilih repositorinya, lalu klik **Hubungkan**.
 4. Buat issue di proyek itu. Di repositori uji, buat branch yang memuat kodenya, misalnya `fix/TOK-1-uji`, lalu push.
 5. Buka issue itu, lalu pilih tab **Development**. Branch dan commit Anda tampil di sana.
+6. Untuk mencoba kartu yang berpindah sendiri, klik **Nyalakan** di bagian **Otomatisasi papan** pada pengaturan proyek. Pindahkan issue ke Todo, lalu push lagi. Muat ulang papannya, dan kartunya sudah di In Progress.
 
 Jika kosong, buka **Advanced › Recent Deliveries** di halaman GitHub App. Jawaban `202` berarti pesannya sampai. Lihat juga kolom `status` di tabel `webhook_events`.
